@@ -1,0 +1,840 @@
+{
+  "name": "agentide-tutor",
+  "displayName": "AgentIDE Tutor",
+  "description": "The AgentIDE AI tutor in VS Code: chat, notes on your code, guided plans. Works with any OpenAI-compatible API, or your Claude / ChatGPT subscription.",
+  "version": "0.3.0",
+  "publisher": "agentide",
+  "icon": "media/icon.png",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./dist/extension.js",
+  "categories": [
+    "Education",
+    "AI",
+    "Chat",
+    "Themes"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "AgentIDE Midnight",
+        "label": "AgentIDE Midnight",
+        "uiTheme": "vs-dark",
+        "path": "./themes/agentide-midnight-color-theme.json"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "agentide",
+          "title": "AgentIDE Tutor",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "agentide": [
+        {
+          "type": "webview",
+          "id": "agentide.chat",
+          "name": "Tutor",
+          "icon": "media/icon.svg"
+        },
+        {
+          "id": "agentide.plan",
+          "name": "Plan",
+          "icon": "media/icon.svg"
+        },
+        {
+          "id": "agentide.memory",
+          "name": "Memory",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "agentide.plan",
+        "contents": "No plan yet. Ask the tutor for one and it will break the work into steps, pin notes on your code for each step, and walk you through them.\n[Make a plan…](command:agentide.plan.make)"
+      },
+      {
+        "view": "agentide.memory",
+        "contents": "The tutor remembers things between chats: your preferences, your goals and how this project works. It saves them as you talk, and you can edit or delete them here.\n[Remember something…](command:agentide.memory.add)"
+      }
+    ],
+    "commands": [
+      {
+        "command": "agentide.theme.apply",
+        "title": "Use AgentIDE Midnight Theme and Smooth Animations",
+        "category": "AgentIDE",
+        "icon": "$(color-mode)"
+      },
+      {
+        "command": "agentide.chat.new",
+        "title": "New Chat",
+        "category": "AgentIDE",
+        "icon": "$(add)"
+      },
+      {
+        "command": "agentide.chat.stop",
+        "title": "Stop the Tutor",
+        "category": "AgentIDE",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "agentide.chat.pickModel",
+        "title": "Choose Provider and Model…",
+        "category": "AgentIDE",
+        "icon": "$(symbol-misc)"
+      },
+      {
+        "command": "agentide.chat.history",
+        "title": "Switch to an Earlier Chat…",
+        "category": "AgentIDE",
+        "icon": "$(history)"
+      },
+      {
+        "command": "agentide.chat.export",
+        "title": "Export Chat as Markdown…",
+        "category": "AgentIDE",
+        "icon": "$(export)"
+      },
+      {
+        "command": "agentide.chat.askSelection",
+        "title": "Ask the Tutor About This Code",
+        "category": "AgentIDE"
+      },
+      {
+        "command": "agentide.log.show",
+        "title": "Show Log",
+        "category": "AgentIDE",
+        "icon": "$(output)"
+      },
+      {
+        "command": "agentide.setApiKey",
+        "title": "Set API Key…",
+        "category": "AgentIDE"
+      },
+      {
+        "command": "agentide.clearApiKey",
+        "title": "Remove an API Key…",
+        "category": "AgentIDE"
+      },
+      {
+        "command": "agentide.signIn",
+        "title": "Sign in to Claude or ChatGPT…",
+        "category": "AgentIDE"
+      },
+      {
+        "command": "agentide.checkSignIn",
+        "title": "Check Subscription Sign-in",
+        "category": "AgentIDE"
+      },
+      {
+        "command": "agentide.notes.clear",
+        "title": "Clear All Notes",
+        "category": "AgentIDE",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "agentide.plan.make",
+        "title": "Make a Plan…",
+        "category": "AgentIDE",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "agentide.plan.back",
+        "title": "Plan: Back",
+        "category": "AgentIDE",
+        "icon": "$(arrow-left)"
+      },
+      {
+        "command": "agentide.plan.next",
+        "title": "Plan: Done, Next Step",
+        "category": "AgentIDE",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "agentide.plan.showMe",
+        "title": "Plan: Show Me Where",
+        "category": "AgentIDE",
+        "icon": "$(location)"
+      },
+      {
+        "command": "agentide.plan.check",
+        "title": "Plan: Check My Work",
+        "category": "AgentIDE",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "agentide.plan.export",
+        "title": "Plan: Export as Markdown",
+        "category": "AgentIDE",
+        "icon": "$(export)"
+      },
+      {
+        "command": "agentide.plan.delete",
+        "title": "Plan: Delete",
+        "category": "AgentIDE",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "agentide.plan.goToStep",
+        "title": "Plan: Go to Step",
+        "category": "AgentIDE"
+      },
+      {
+        "command": "agentide.plan.openFile",
+        "title": "Plan: Open File",
+        "category": "AgentIDE"
+      },
+      {
+        "command": "agentide.note.apply",
+        "title": "Apply suggestion",
+        "category": "AgentIDE",
+        "icon": "$(check)"
+      },
+      {
+        "command": "agentide.note.check",
+        "title": "I've done it — check my work",
+        "category": "AgentIDE",
+        "icon": "$(check-all)"
+      },
+      {
+        "command": "agentide.note.ask",
+        "title": "Ask about this",
+        "category": "AgentIDE",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "agentide.note.reveal",
+        "title": "Reveal solution",
+        "category": "AgentIDE",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "agentide.note.dismiss",
+        "title": "Dismiss",
+        "category": "AgentIDE",
+        "icon": "$(close)"
+      },
+      {
+        "command": "agentide.plan.activate",
+        "title": "Plan: Activate",
+        "category": "AgentIDE"
+      },
+      {
+        "command": "agentide.connections",
+        "title": "Connections: Figma, Jira and MCP Servers…",
+        "category": "AgentIDE",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "agentide.editor.smooth",
+        "title": "Use Smooth Editor Animations",
+        "category": "AgentIDE",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "agentide.inline.configure",
+        "title": "Inline Suggestions…",
+        "category": "AgentIDE",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "agentide.memory.add",
+        "title": "Remember Something…",
+        "category": "AgentIDE",
+        "icon": "$(add)"
+      },
+      {
+        "command": "agentide.memory.edit",
+        "title": "Edit Memory",
+        "category": "AgentIDE",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "agentide.memory.delete",
+        "title": "Forget This",
+        "category": "AgentIDE",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "agentide.memory.clear",
+        "title": "Forget Everything",
+        "category": "AgentIDE",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "agentide.journal.export",
+        "title": "Export Learning Journal…",
+        "category": "AgentIDE",
+        "icon": "$(book)"
+      },
+      {
+        "command": "agentide.note.hint",
+        "title": "Next hint",
+        "category": "AgentIDE",
+        "icon": "$(lightbulb)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "agentide.chat.export",
+          "when": "view == agentide.chat",
+          "group": "1_chat@1"
+        },
+        {
+          "command": "agentide.chat.new",
+          "when": "view == agentide.chat",
+          "group": "navigation@1"
+        },
+        {
+          "command": "agentide.chat.history",
+          "when": "view == agentide.chat",
+          "group": "navigation@2"
+        },
+        {
+          "command": "agentide.plan.back",
+          "when": "view == agentide.plan && agentide.hasPlan",
+          "group": "navigation@1"
+        },
+        {
+          "command": "agentide.plan.showMe",
+          "when": "view == agentide.plan && agentide.hasPlan",
+          "group": "navigation@2"
+        },
+        {
+          "command": "agentide.plan.check",
+          "when": "view == agentide.plan && agentide.hasPlan",
+          "group": "navigation@3"
+        },
+        {
+          "command": "agentide.plan.next",
+          "when": "view == agentide.plan && agentide.hasPlan",
+          "group": "navigation@4"
+        },
+        {
+          "command": "agentide.plan.export",
+          "when": "view == agentide.plan && agentide.hasPlan",
+          "group": "1_plan@1"
+        },
+        {
+          "command": "agentide.plan.delete",
+          "when": "view == agentide.plan && agentide.hasPlan",
+          "group": "1_plan@2"
+        },
+        {
+          "command": "agentide.plan.make",
+          "when": "view == agentide.plan",
+          "group": "navigation@0"
+        },
+        {
+          "command": "agentide.connections",
+          "when": "view == agentide.chat",
+          "group": "navigation@0"
+        },
+        {
+          "command": "agentide.memory.add",
+          "when": "view == agentide.memory",
+          "group": "navigation@1"
+        },
+        {
+          "command": "agentide.memory.clear",
+          "when": "view == agentide.memory",
+          "group": "1_memory@1"
+        },
+        {
+          "command": "agentide.journal.export",
+          "when": "view == agentide.memory",
+          "group": "1_memory@0"
+        }
+      ],
+      "comments/commentThread/context": [
+        {
+          "command": "agentide.note.apply",
+          "group": "inline@1",
+          "when": "commentController == agentide && commentThread =~ /canApply/"
+        },
+        {
+          "command": "agentide.note.hint",
+          "group": "inline@1",
+          "when": "commentController == agentide && commentThread =~ /canHint/"
+        },
+        {
+          "command": "agentide.note.reveal",
+          "group": "inline@1",
+          "when": "commentController == agentide && commentThread =~ /canReveal/"
+        },
+        {
+          "command": "agentide.note.check",
+          "group": "inline@2",
+          "when": "commentController == agentide && commentThread =~ /canCheck/"
+        },
+        {
+          "command": "agentide.note.ask",
+          "group": "inline@3",
+          "when": "commentController == agentide"
+        },
+        {
+          "command": "agentide.note.dismiss",
+          "group": "inline@4",
+          "when": "commentController == agentide"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "agentide.chat.askSelection",
+          "when": "editorHasSelection",
+          "group": "9_agentide"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "agentide.note.apply",
+          "when": "false"
+        },
+        {
+          "command": "agentide.note.check",
+          "when": "false"
+        },
+        {
+          "command": "agentide.note.ask",
+          "when": "false"
+        },
+        {
+          "command": "agentide.note.reveal",
+          "when": "false"
+        },
+        {
+          "command": "agentide.note.dismiss",
+          "when": "false"
+        },
+        {
+          "command": "agentide.plan.goToStep",
+          "when": "false"
+        },
+        {
+          "command": "agentide.plan.openFile",
+          "when": "false"
+        },
+        {
+          "command": "agentide.plan.back",
+          "when": "agentide.hasPlan"
+        },
+        {
+          "command": "agentide.plan.next",
+          "when": "agentide.hasPlan"
+        },
+        {
+          "command": "agentide.plan.showMe",
+          "when": "agentide.hasPlan"
+        },
+        {
+          "command": "agentide.plan.check",
+          "when": "agentide.hasPlan"
+        },
+        {
+          "command": "agentide.plan.export",
+          "when": "agentide.hasPlan"
+        },
+        {
+          "command": "agentide.plan.delete",
+          "when": "agentide.hasPlan"
+        },
+        {
+          "command": "agentide.plan.activate",
+          "when": "false"
+        },
+        {
+          "command": "agentide.memory.edit",
+          "when": "false"
+        },
+        {
+          "command": "agentide.memory.delete",
+          "when": "false"
+        },
+        {
+          "command": "agentide.note.hint",
+          "when": "false"
+        }
+      ],
+      "comments/commentThread/title": [
+        {
+          "command": "agentide.note.apply",
+          "group": "inline@1",
+          "when": "commentController == agentide && commentThread =~ /canApply/"
+        },
+        {
+          "command": "agentide.note.hint",
+          "group": "inline@1",
+          "when": "commentController == agentide && commentThread =~ /canHint/"
+        },
+        {
+          "command": "agentide.note.reveal",
+          "group": "inline@1",
+          "when": "commentController == agentide && commentThread =~ /canReveal/"
+        },
+        {
+          "command": "agentide.note.check",
+          "group": "inline@2",
+          "when": "commentController == agentide && commentThread =~ /canCheck/"
+        },
+        {
+          "command": "agentide.note.ask",
+          "group": "inline@3",
+          "when": "commentController == agentide"
+        },
+        {
+          "command": "agentide.note.dismiss",
+          "group": "inline@4",
+          "when": "commentController == agentide"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "agentide.memory.edit",
+          "when": "view == agentide.memory && viewItem == memory",
+          "group": "inline@1"
+        },
+        {
+          "command": "agentide.memory.delete",
+          "when": "view == agentide.memory && viewItem == memory",
+          "group": "inline@2"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AgentIDE Tutor",
+      "properties": {
+        "agentide.providers": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Your own AI providers, added to the built-in ones (OpenAI, Ollama, LM Studio, Claude and ChatGPT subscriptions, OpenCode Go, NanoGPT). An entry with a built-in `id` changes that provider (e.g. its `baseUrl`). API keys are not stored here: run **AgentIDE: Set API Key…** (they go in VS Code’s secret storage). `kind` is `claude-subscription` or `chatgpt-subscription` to chat through your Claude or ChatGPT plan; leave it out for an OpenAI-compatible API (OpenRouter, Groq, a company gateway…). `cliArgs` passes extra options to Claude Code (`--effort high`) or Codex (`key=value`). `sessionHeader` names a header that carries one stable id per chat.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "baseUrl": {
+                "type": "string",
+                "description": "e.g. https://api.openai.com/v1"
+              },
+              "headers": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "openai",
+                  "claude-subscription",
+                  "chatgpt-subscription"
+                ]
+              },
+              "cliArgs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "sessionHeader": {
+                "type": "string",
+                "description": "A header that carries one stable id per chat, e.g. x-opencode-session"
+              },
+              "modelsQuery": {
+                "type": "string",
+                "description": "Added to the /models request, e.g. ?detailed=true"
+              },
+              "keyUrl": {
+                "type": "string",
+                "description": "Where to get an API key"
+              }
+            }
+          }
+        },
+        "agentide.chat.provider": {
+          "type": "string",
+          "default": "openai",
+          "description": "The id of the provider the tutor chats through (one of agentide.providers)."
+        },
+        "agentide.chat.model": {
+          "type": "string",
+          "default": "gpt-5",
+          "description": "The model to use, e.g. gpt-5, google/gemma-4-e4b (LM Studio), or haiku / sonnet / opus for a Claude subscription. Use AgentIDE: Choose Provider and Model… to pick from the provider's list."
+        },
+        "agentide.chat.temperature": {
+          "type": "number",
+          "default": 0.3,
+          "minimum": 0,
+          "maximum": 2
+        },
+        "agentide.chat.maxTokens": {
+          "type": "number",
+          "default": 4096,
+          "minimum": 256,
+          "description": "The longest reply the tutor may write."
+        },
+        "agentide.chat.useTools": {
+          "type": "boolean",
+          "default": true,
+          "description": "Let the tutor open files, pin notes and make plans with tool calls. Turn off for models that can't call tools; the tutor then uses <note> tags instead. Claude and ChatGPT subscriptions always use tools."
+        },
+        "agentide.chat.allowAllCommands": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run the tutor's shell commands and file runs without asking first (no OK card). Edits to your files still ask. Only turn this on if you trust the model with your machine."
+        },
+        "agentide.chat.allowAllActions": {
+          "type": "boolean",
+          "default": false,
+          "description": "Allow every action without asking: shell commands, file runs and edits to your files all go ahead with no OK card (like Claude Code's \"accept all\"). Only turn this on if you trust the model with your machine."
+        },
+        "agentide.chat.reasoning": {
+          "type": "string",
+          "enum": [
+            "default",
+            "low",
+            "medium",
+            "high"
+          ],
+          "enumDescriptions": [
+            "Let the provider decide.",
+            "Think briefly: fastest and cheapest.",
+            "A balance of speed and depth.",
+            "Think hardest: slowest, best for tricky bugs."
+          ],
+          "default": "default",
+          "description": "How hard the model thinks before answering. Also in the chat header. Claude subscription: --effort. ChatGPT subscription: model_reasoning_effort. OpenAI-compatible APIs: reasoning_effort (models that don't support it are retried without). Options you set in a provider's cliArgs win."
+        },
+        "agentide.log.level": {
+          "type": "string",
+          "enum": [
+            "off",
+            "error",
+            "warn",
+            "info",
+            "debug",
+            "trace"
+          ],
+          "enumDescriptions": [
+            "Write nothing to the AgentIDE Tutor output channel.",
+            "Only failures.",
+            "Failures and warnings.",
+            "One line per turn: start, finish, time and token use.",
+            "Also every tool call, abort and settings change.",
+            "Everything, including the full prompt text sent to the model (which can contain your code)."
+          ],
+          "default": "info",
+          "description": "How much the AgentIDE Tutor output channel says (View > Output > AgentIDE Tutor, or the command AgentIDE: Show Log). Takes effect immediately. API keys are never logged."
+        },
+        "agentide.learning.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Learning mode: the tutor teaches instead of just fixing."
+        },
+        "agentide.learning.language": {
+          "type": "string",
+          "default": "Swift",
+          "description": "What you are learning."
+        },
+        "agentide.learning.background": {
+          "type": "string",
+          "default": "Some experience with other languages"
+        },
+        "agentide.learning.goal": {
+          "type": "string",
+          "default": "Build small iOS and command-line apps"
+        },
+        "agentide.learning.strictness": {
+          "type": "string",
+          "enum": [
+            "hints",
+            "balanced",
+            "direct"
+          ],
+          "enumDescriptions": [
+            "Socratic: hints first, solutions hidden until you ask",
+            "Explains why, then shows the minimal change",
+            "Short and practical: shows the fix directly"
+          ],
+          "default": "balanced",
+          "description": "How much the tutor gives away."
+        },
+        "agentide.memory.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Let the tutor remember things between chats (your preferences, goals, how the project works). See them in the Memory view."
+        },
+        "agentide.editor.animations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Briefly light up lines the tutor just touched: a new note, an edit, an applied suggestion. Follows VS Code’s Reduce Motion setting."
+        },
+        "agentide.inline.mode": {
+          "type": "string",
+          "enum": [
+            "off",
+            "line",
+            "block"
+          ],
+          "enumDescriptions": [
+            "No ghost text",
+            "Complete the rest of the line",
+            "Complete up to about 12 lines"
+          ],
+          "default": "line",
+          "description": "Inline suggestions (grey ghost text, Tab to accept)."
+        },
+        "agentide.inline.provider": {
+          "type": "string",
+          "default": "llamacpp-fim",
+          "description": "Where inline suggestions come from: llamacpp-fim (your local llama.cpp fill-in-the-middle model) or the id of an OpenAI-compatible provider. Claude / ChatGPT subscriptions are too slow for ghost text."
+        },
+        "agentide.inline.model": {
+          "type": "string",
+          "default": "",
+          "description": "The model for inline suggestions when the provider is a chat API, e.g. a small, fast coder model."
+        },
+        "agentide.inline.debounceMs": {
+          "type": "number",
+          "default": 120,
+          "minimum": 0,
+          "description": "How long to wait after you stop typing before asking for a suggestion."
+        },
+        "agentide.inline.maxTokens": {
+          "type": "number",
+          "default": 128,
+          "minimum": 16,
+          "description": "The longest suggestion, in tokens."
+        },
+        "agentide.mcp.servers": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "MCP servers whose tools the tutor can use (Figma, Jira and Confluence, your own). Easiest to manage in **AgentIDE: Connections…**. Sign-ins and tokens are kept in VS Code’s secret storage, not here.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "type"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "Short id; tools are named <id>__<tool>"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "stdio"
+                ]
+              },
+              "url": {
+                "type": "string"
+              },
+              "command": {
+                "type": "string"
+              },
+              "args": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "env": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "auth": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "oauth",
+                  "basic",
+                  "bearer"
+                ]
+              },
+              "ask": {
+                "type": "string",
+                "enum": [
+                  "writes",
+                  "always",
+                  "never"
+                ],
+                "enumDescriptions": [
+                  "Ask before tools that may change something",
+                  "Ask before every tool call",
+                  "Never ask"
+                ]
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": true
+              },
+              "preset": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.webview.json && tsc --noEmit -p tsconfig.ui.json",
+    "test:ui": "npm run build && playwright test --config test-ui/playwright.config.ts",
+    "test:all": "npm run typecheck && npm run test:ui && npm test",
+    "test": "node esbuild.mjs --test && node dist-test/run.js",
+    "package": "node esbuild.mjs --production && vsce package --target darwin-arm64 --skip-license --allow-missing-repository"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.309",
+    "@openai/codex-sdk": "^0.164.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@playwright/test": "^1.64.1",
+    "@types/markdown-it": "^14.2.0",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^22.20.5",
+    "@types/vscode": "^1.100.0",
+    "@vscode/codicons": "^0.0.46-24",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.0.0",
+    "esbuild": "^0.28.2",
+    "json5": "^2.2.3",
+    "markdown-it": "^15.0.3",
+    "mocha": "^12.0.3",
+    "typescript": "^5.9.3"
+  },
+  "extensionKind": [
+    "workspace"
+  ]
+}

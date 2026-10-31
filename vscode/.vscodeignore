@@ -1,0 +1,17 @@
+# What goes into the .vsix: dist/, media/, package.json, README.md and the production node_modules.
+# The bundled themes/ directory is included too.
+src/**
+webview/**
+test/**
+test-ui/**
+test-results/**
+playwright-report/**
+dist-test/**
+.vscode-test/**
+**/*.map
+**/*.ts
+!node_modules/**/*.d.ts
+esbuild.mjs
+tsconfig*.json
+.gitignore
+*.vsix

@@ -1,0 +1,7 @@
+{
+  "name": "agentide-test-harness",
+  "version": "0.0.1",
+  "publisher": "agentide-test",
+  "private": true,
+  "engines": { "vscode": "^1.100.0" }
+}

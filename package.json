@@ -1,0 +1,76 @@
+{
+  "name": "agentide",
+  "productName": "AgentIDE",
+  "version": "0.1.0",
+  "description": "An AI-native code editor with a built-in coding tutor. Works with any OpenAI-compatible API.",
+  "main": "./out/main/index.js",
+  "author": "James Wright",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm --prefix vscode run test:all",
+    "dist": "electron-vite build && electron-builder --mac --dir",
+    "postinstall": "chmod +x node_modules/node-pty/prebuilds/*/spawn-helper 2>/dev/null || true"
+  },
+  "build": {
+    "appId": "uk.co.jameswright.agentide",
+    "productName": "AgentIDE",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/node-pty/**",
+      "node_modules/@anthropic-ai/claude-agent-sdk-darwin-*/**",
+      "node_modules/@openai/codex-darwin-*/**",
+      "node_modules/typescript-language-server/**",
+      "node_modules/typescript-js/**"
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dir"
+      ],
+      "icon": "resources/icon.png"
+    },
+    "afterPack": "resources/after-pack.js",
+    "npmRebuild": false
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.309",
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@openai/codex-sdk": "^0.164.0",
+    "json5": "^2.2.3",
+    "node-pty": "^1.1.0",
+    "typescript-js": "npm:typescript@6.0.3",
+    "typescript-language-server": "6.0.2"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.2.1",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.15.3",
+    "electron-vite": "^6.0.0",
+    "lucide-react": "^1.61.0",
+    "monaco-editor": "^0.57.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "zustand": "^5.0.16"
+  }
+}

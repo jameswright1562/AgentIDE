@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.webview.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["test-ui/**/*.ts", "src/protocol.ts", "../src/core/types.ts", "../src/shared/types.ts"]
+}

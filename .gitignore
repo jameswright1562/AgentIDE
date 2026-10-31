@@ -1,0 +1,10 @@
+node_modules/
+out/
+release/
+.DS_Store
+vscode/dist/
+vscode/dist-test/
+vscode/*.vsix
+vscode/.vscode-test/
+vscode/test-results/
+vscode/playwright-report/
