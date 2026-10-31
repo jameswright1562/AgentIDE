@@ -12,6 +12,7 @@ dist-test/**
 **/*.ts
 !node_modules/**/*.d.ts
 esbuild.mjs
+scripts/**
 tsconfig*.json
 .gitignore
 *.vsix

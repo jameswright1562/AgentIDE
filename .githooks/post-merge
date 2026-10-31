@@ -1,0 +1,4 @@
+#!/bin/sh
+# After a merge or pull: reinstall the tutor in your everyday VS Code if its code changed
+# (see vscode/scripts/auto-install.sh).
+exec "$(git rev-parse --show-toplevel)/vscode/scripts/auto-install.sh" ORIG_HEAD

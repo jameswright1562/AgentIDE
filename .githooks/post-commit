@@ -1,0 +1,5 @@
+#!/bin/sh
+# Keep your everyday VS Code on the latest tutor extension (see vscode/scripts/auto-install.sh).
+# The very first commit has no parent to compare with, so it is skipped.
+git rev-parse -q --verify HEAD~1 >/dev/null || exit 0
+exec "$(git rev-parse --show-toplevel)/vscode/scripts/auto-install.sh" HEAD~1

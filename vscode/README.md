@@ -83,6 +83,20 @@ code --user-data-dir /tmp/agentide-profile --extensions-dir /tmp/agentide-ext .
 
 The package is large (about 260 MB) because it carries the `claude` and `codex` programs.
 
+### Keep your VS Code up to date automatically
+
+The repo's git hooks (`.githooks/`) rebuild the extension and install it into your everyday VS Code after
+every commit, merge or pull that changes its code (`vscode/`, `src/core`, `src/shared`, `src/main`). It runs in
+the background and logs to `.git/agentide-install.log`. Each build is versioned
+`<major>.<minor>.<number of commits>`, so VS Code treats it as an update: choose **Restart Extensions** when it
+asks, or turn on `extensions.autoRestart` to have VS Code do that by itself. Turn the hooks on once per clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+`npm run install:local` (in `vscode/`) does the same build and install by hand.
+
 ## Settings
 
 ### Match the AgentIDE app
