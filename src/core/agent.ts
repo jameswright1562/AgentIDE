@@ -13,7 +13,13 @@ import { settle, settleHistory } from "./chats";
 import type { Host } from "./host";
 import { NOTE_KINDS, addAnnotation } from "./notes";
 import { folderOf, rel, resolvePath } from "./paths";
-import { commandDir, extractNoteTags, makeToolDefs, runTool } from "./tools";
+import {
+  commandDir,
+  editRange,
+  extractNoteTags,
+  makeToolDefs,
+  runTool,
+} from "./tools";
 import { uid, type ChatEntry, type Decision, type NoteKind } from "./types";
 
 const MAX_STEPS = 14;
@@ -526,21 +532,20 @@ function createTurn(deps: TutorDeps, allowedThisSession: Set<string>): Turn {
         status: "pending",
       };
     } else {
+      // the same reading of the lines as the edit itself, so an insert never shows as a replacement
+      const { start, end, insert } = editRange(a);
       let before = "";
       try {
-        const lines = (await host.readText(path)).split("\n");
-        const s = Math.max(1, Number(a.start_line) || 1);
-        const e = Number(a.end_line) || s;
-        before = e >= s ? lines.slice(s - 1, e).join("\n") : "";
+        if (!insert)
+          before = (await host.readText(path))
+            .split("\n")
+            .slice(start - 1, end)
+            .join("\n");
       } catch {
         /* new content only */
       }
       if (stopped) return "denied";
-      const range =
-        Number(a.end_line) >= Number(a.start_line)
-          ? `lines ${a.start_line}–${a.end_line}`
-          : `before line ${a.start_line}`;
-      const start = Math.max(1, Number(a.start_line) || 1);
+      const range = insert ? `before line ${start}` : `lines ${start}–${end}`;
       card = {
         id,
         role: "confirm",
@@ -551,7 +556,7 @@ function createTurn(deps: TutorDeps, allowedThisSession: Set<string>): Turn {
         lang: host.languageOf(path),
         path,
         startLine: start,
-        endLine: Number(a.end_line) >= start ? Number(a.end_line) : start - 1,
+        endLine: end,
         status: "pending",
       };
     }
@@ -592,7 +597,8 @@ function createTurn(deps: TutorDeps, allowedThisSession: Set<string>): Turn {
       // Claude and ChatGPT always support tools; the setting is only for weaker API models
       if (provider?.kind && provider.kind !== "openai")
         return await agentTurn(history, true);
-      for (let step = 0; step < MAX_STEPS && !stopped; step++) {
+      let step = 0;
+      for (; step < MAX_STEPS && !stopped; step++) {
         const sys: ChatMessage = {
           role: "system",
           content: await systemPrompt(host, useTools),
@@ -700,6 +706,15 @@ function createTurn(deps: TutorDeps, allowedThisSession: Set<string>): Turn {
           });
         }
       }
+      // Out of tool rounds with work still going: say so, rather than going quiet mid-task.
+      if (step === MAX_STEPS && !stopped)
+        push({
+          id: uid(),
+          role: "notice",
+          action: "continue",
+          limit: "steps",
+          content: `I stopped after ${MAX_STEPS} rounds of editor actions without finishing. Choose Continue to let me carry on from here.`,
+        });
     } catch (e) {
       if (!stopped)
         push({

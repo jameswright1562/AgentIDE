@@ -114,6 +114,22 @@ describe("the extension", () => {
       assert.strictEqual(r.ok, false);
     });
 
+    it("open_file reports a folder it can't open, rather than claiming it did", async () => {
+      const r = await a.runTool("open_file", { path: "Sources" });
+      assert.strictEqual(r.ok, false);
+      assert.match(r.result, /couldn't be opened/);
+    });
+
+    it("run_command refuses a folder that doesn't exist and runs nothing", async () => {
+      const r = await a.runTool("run_command", {
+        command: "echo should-not-run",
+        cwd: "no-such-folder",
+      });
+      assert.strictEqual(r.ok, false);
+      assert.match(r.result, /does not exist, so nothing was run/);
+      assert.strictEqual(a.host.lastRun(), null);
+    });
+
     it("read_file numbers the lines, list_files and search_code see the project", async () => {
       const read = await a.runTool("read_file", {
         path: MAIN,
@@ -530,6 +546,11 @@ describe("the extension", () => {
         a.store.notes().length,
         2,
         "the step 2 note is saved, just hidden",
+      );
+      assert.strictEqual(
+        vscode.window.activeTextEditor?.document.uri.fsPath,
+        p(MAIN),
+        "pinning a later step's note doesn't switch the editor to its file",
       );
     });
 

@@ -233,6 +233,19 @@ describe("newer features", () => {
       assert.deepStrictEqual(a.memory.list("project").map((m) => [m.id, m.text]), [[id, "Goal: a workout tracker"]]);
     });
 
+    it("replaces finds a memory in the other scope: kept there without a scope, moved with one", async () => {
+      await a.runTool("remember", { text: "Prefers Python comparisons", scope: "user" });
+      const id = a.memory.list("user")[0].id;
+      // no scope: the correction stays "about the user", and the old text is gone
+      await a.runTool("remember", { text: "Prefers JavaScript comparisons", replaces: id });
+      assert.deepStrictEqual(a.memory.list("user").map((m) => [m.id, m.text]), [[id, "Prefers JavaScript comparisons"]]);
+      assert.strictEqual(a.memory.list("project").length, 0);
+      // a scope of its own moves it there
+      await a.runTool("remember", { text: "This project compares to JavaScript", scope: "project", replaces: id });
+      assert.strictEqual(a.memory.list("user").length, 0);
+      assert.deepStrictEqual(a.memory.list("project").map((m) => m.id), [id]);
+    });
+
     it("turning memory off removes the tools", async () => {
       const cfg = vscode.workspace.getConfiguration("agentide");
       await cfg.update("memory.enabled", false, vscode.ConfigurationTarget.Global);

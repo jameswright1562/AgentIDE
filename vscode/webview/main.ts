@@ -334,7 +334,7 @@ function build(e: ChatEntry): HTMLElement {
       break;
     case "notice":
       el.className = "msg notice";
-      el.innerHTML = `${icon("debug-disconnect")}<div><p>${esc(e.content)}</p><div class="actions"><button class="btn small primary" data-ask="Continue exactly where you stopped."${busy ? " disabled" : ""}>Continue</button><button class="btn small" data-act="settings">Raise the limit</button></div></div>`;
+      el.innerHTML = `${icon("debug-disconnect")}<div><p>${esc(e.content)}</p><div class="actions"><button class="btn small primary" data-ask="Continue exactly where you stopped."${busy ? " disabled" : ""}>Continue</button>${e.limit === "steps" ? "" : '<button class="btn small" data-act="settings">Raise the limit</button>'}</div></div>`;
       break;
     case "confirm": {
       const mcp = e.tool === "mcp";

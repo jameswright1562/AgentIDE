@@ -5,6 +5,17 @@ import type { WorkspaceFolder } from './types'
 export const basename = (p: string): string => p.split('/').pop() || p
 export const dirname = (p: string): string => p.slice(0, p.lastIndexOf('/')) || '/'
 
+// Two folders called "app" would give the same path prefix: number the second one.
+export function uniqueNames(folders: WorkspaceFolder[]): WorkspaceFolder[] {
+  const seen = new Set<string>()
+  return folders.map((f) => {
+    let name = f.name
+    for (let i = 2; seen.has(name); i++) name = `${f.name}-${i}`
+    seen.add(name)
+    return { ...f, name }
+  })
+}
+
 // The workspace folder that contains `path` (the deepest, if folders are nested).
 export function folderOf(folders: WorkspaceFolder[], path: string): WorkspaceFolder | null {
   let best: WorkspaceFolder | null = null

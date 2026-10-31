@@ -12,19 +12,32 @@ const same = (a: string, b: string) =>
   a.trim().toLowerCase().replace(/\s+/g, " ") ===
   b.trim().toLowerCase().replace(/\s+/g, " ");
 
-// Save a memory; the same text again just moves it to the top.
+// Save a memory; the same text again just moves it to the top. `replaces` may name a memory in
+// either scope; without a scope of its own, the correction keeps the old memory's (else "project").
 export async function remember(
   host: Host,
   text: string,
-  scope: MemoryScope,
+  scope: MemoryScope | undefined,
   replaces?: string,
 ): Promise<Memory> {
   const mem = host.memory!;
   const clean = text.trim().slice(0, MAX_MEMORY);
+  const from = replaces
+    ? (["project", "user"] as const).find((s) =>
+        mem.list(s).some((m) => m.id === replaces),
+      )
+    : undefined;
+  const old = from && mem.list(from).find((m) => m.id === replaces);
+  scope ??= from ?? "project";
+  // moved to the other scope: take it out of the one it was in
+  if (from && from !== scope)
+    await mem.save(
+      from,
+      mem.list(from).filter((m) => m.id !== replaces),
+    );
   const list = mem
     .list(scope)
     .filter((m) => m.id !== replaces && !same(m.text, clean));
-  const old = mem.list(scope).find((m) => m.id === replaces);
   const entry: Memory = {
     id: old?.id ?? uid(),
     text: clean,

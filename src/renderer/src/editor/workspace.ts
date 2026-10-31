@@ -3,6 +3,7 @@
 import { monaco } from "../monaco";
 import { flushChats, loadChatsFor } from "../ai/chats";
 import type { Plan, PlanState } from "../../../core/types";
+import { uniqueNames } from "../../../core/paths";
 import type { SearchHit } from "@shared/types";
 import {
   get,
@@ -269,17 +270,6 @@ export const recentLabel = (entry: string) =>
   entry.startsWith("folders:")
     ? entry.slice(8).split("\n").map(basename).join(" + ")
     : basename(entry).replace(/\.code-workspace$/, " (workspace)");
-
-// Two folders called "app" would give the same path prefix: number the second one.
-function uniqueNames(folders: WorkspaceFolder[]): WorkspaceFolder[] {
-  const seen = new Set<string>();
-  return folders.map((f) => {
-    let name = f.name;
-    for (let i = 2; seen.has(name); i++) name = `${f.name}-${i}`;
-    seen.add(name);
-    return { ...f, name };
-  });
-}
 
 export async function openWorkspace(
   list: WorkspaceFolder[],

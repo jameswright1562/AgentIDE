@@ -9,6 +9,7 @@ import type { LastRun, RunOutcome } from '../../src/core/host'
 const TERMINAL = 'AgentIDE Run'
 const LIMIT_MS = 60_000
 const COMMAND_LIMIT_MS = 120_000
+const SHELL_START_MS = 15_000 // how long a new terminal's shell gets to start and report its commands
 // OSC sequences (VS Code's shell integration marks) and colour codes
 const clean = (s: string) => s.replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, '').replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, '').replace(/\r/g, '')
 
@@ -41,8 +42,9 @@ export class Runner {
   }
 
   // The tutor's run_command. Pagers are off so git/gh don't wait for a keypress.
+  // `&&`, not `;`: the shell runs it as `cd <cwd> && …`, and a failed cd must stop it there.
   command(command: string, cwd: string): Promise<RunOutcome> {
-    return this.execute(`export PAGER=cat GIT_PAGER=cat GH_PAGER=cat; ${command}`, cwd, command, COMMAND_LIMIT_MS)
+    return this.execute(`export PAGER=cat GIT_PAGER=cat GH_PAGER=cat && ${command}`, cwd, command, COMMAND_LIMIT_MS)
   }
 
   private execute(command: string, cwd: string, shown: string, limit: number): Promise<RunOutcome> {
@@ -65,9 +67,16 @@ export class Runner {
 
   private async viaShellIntegration(command: string, cwd: string): Promise<RunOutcome | null> {
     if (this.noIntegration) return null
+    // Turned off in settings: it will never report, so don't wait for it.
+    if (vscode.workspace.getConfiguration('terminal.integrated').get('shellIntegration.enabled') === false) {
+      this.noIntegration = true
+      return null
+    }
+    const fresh = !this.terminal
     const terminal = this.terminal ?? (this.terminal = vscode.window.createTerminal({ name: TERMINAL, cwd }))
     terminal.show(true)
-    const si = terminal.shellIntegration ?? (await waitForIntegration(terminal, 4000))
+    // A new shell first runs its start-up files (nvm, oh-my-zsh…), which can take several seconds.
+    const si = terminal.shellIntegration ?? (await waitForIntegration(terminal, fresh ? SHELL_START_MS : 4000))
     if (!si) {
       // Don't wait again on every run, and don't leave an idle terminal beside the fallback's.
       this.noIntegration = true

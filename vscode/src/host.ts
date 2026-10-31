@@ -10,7 +10,7 @@ import type {
   OpenOptions,
 } from "../../src/core/host";
 import { existsSync, promises as fsp } from "fs";
-import { folderOf, rel } from "../../src/core/paths";
+import { folderOf, rel, uniqueNames } from "../../src/core/paths";
 import { listAllFiles, search } from "../../src/core/files";
 
 import type { ExtStore } from "./store";
@@ -80,10 +80,13 @@ export class VsHost implements Host {
     );
   }
 
+  // Same-named folders get "-2", "-3"… so each has its own path prefix for the tutor.
   folders(): WorkspaceFolder[] {
-    return (vscode.workspace.workspaceFolders ?? [])
-      .filter((f) => f.uri.scheme === "file")
-      .map((f) => ({ path: f.uri.fsPath, name: f.name }));
+    return uniqueNames(
+      (vscode.workspace.workspaceFolders ?? [])
+        .filter((f) => f.uri.scheme === "file")
+        .map((f) => ({ path: f.uri.fsPath, name: f.name })),
+    );
   }
 
   key(): string | null {

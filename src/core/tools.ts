@@ -271,6 +271,19 @@ export function makeToolDefs(
 
 export const toolDefs: ToolDef[] = makeToolDefs({ ios: true, commands: true });
 
+// edit_file's lines, as both the OK card and the edit read them: end_line below start_line (or
+// missing) inserts before start_line, and `end` is then start - 1.
+export function editRange(a: { start_line?: unknown; end_line?: unknown }): {
+  start: number;
+  end: number;
+  insert: boolean;
+} {
+  const start = Math.max(1, Number(a.start_line) || 1);
+  const end = Number(a.end_line);
+  const insert = !(end >= start);
+  return { start, end: insert ? start - 1 : end, insert };
+}
+
 // run_command's folder: a workspace folder name or a path inside the workspace (default: the first folder).
 export function commandDir(
   folders: WorkspaceFolder[],
@@ -320,7 +333,12 @@ export async function runTool(
             label: `Couldn't find ${a.path}`,
             result: `Error: ${a.path} does not exist.`,
           };
-        await host.openFile(path, { line: a.line, focus: false });
+        if (!(await host.openFile(path, { line: a.line, focus: false })))
+          return {
+            ok: false,
+            label: `Couldn't open ${r(path)}`,
+            result: `Error: ${a.path} exists but couldn't be opened in the editor (a folder, or not a text file).`,
+          };
         return {
           ok: true,
           label: `Opened ${r(path)}${a.line ? ":" + a.line : ""}`,
@@ -368,7 +386,7 @@ export async function runTool(
             label: `Couldn't find ${a.path}`,
             result: `Error: ${a.path} does not exist.`,
           };
-        await host.openFile(path, { focus: false });
+        // lineCount loads the file without showing it: a note for a later step mustn't switch files
         const count = await host.lineCount(path);
         const start = Math.max(1, Math.min(count, Number(a.start_line) || 1));
         const end = Math.max(
@@ -496,10 +514,11 @@ export async function runTool(
             result:
               "Error: old_text is required. read_file the range, then pass its exact text (empty string when inserting).",
           };
-        let s = Math.max(1, Number(a.start_line) || 1);
-        let e = Number(a.end_line);
+        const range = editRange(a);
+        let s = range.start;
+        let e = range.end;
+        const { insert } = range;
         const lines = (await host.readText(path)).split("\n");
-        const insert = !(e >= s);
         // Line numbers past the end would reach the editor as out-of-range positions, which it clamps
         // onto the last line (gluing text onto it, or overwriting it).
         if (s > lines.length + (insert ? 1 : 0))
@@ -529,8 +548,6 @@ export async function runTool(
           };
         }
         let newText = String(a.new_text ?? "");
-        // the hosts insert when end < start; a missing end_line (NaN) must say so too
-        if (insert) e = s - 1;
         // Appending after the last line: the editor has no line there to insert before.
         if (insert && s === lines.length + 1) {
           if (lines[lines.length - 1] === "") {
@@ -573,6 +590,13 @@ export async function runTool(
             label: "run_command: folder not in the workspace",
             result:
               "Error: cwd must be a workspace folder or a path inside one.",
+          };
+        // the shell would otherwise run the command wherever its terminal happens to be
+        if (!(await host.exists(dir)))
+          return {
+            ok: false,
+            label: `run_command: ${r(dir)} doesn't exist`,
+            result: `Error: the folder ${r(dir)} does not exist, so nothing was run. Check the path with list_files.`,
           };
         const cmd = String(a.command);
         const out = await host.runCommand(cmd, dir);
@@ -623,7 +647,7 @@ export async function runTool(
         const m = await remember(
           host,
           text,
-          a.scope === "user" ? "user" : "project",
+          a.scope === "user" || a.scope === "project" ? a.scope : undefined,
           a.replaces ? String(a.replaces) : undefined,
         );
         return {

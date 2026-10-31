@@ -97,8 +97,14 @@ export type ChatEntry =
       status: "pending" | "answered";
       answer?: string;
     }
-  // the reply stopped at the token limit
-  | { id: string; role: "notice"; content: string; action?: "continue" };
+  // the reply stopped at the token limit, or the turn at the limit on tool rounds ("steps")
+  | {
+      id: string;
+      role: "notice";
+      content: string;
+      action?: "continue";
+      limit?: "tokens" | "steps";
+    };
 
 export interface ChatMeta {
   id: string;

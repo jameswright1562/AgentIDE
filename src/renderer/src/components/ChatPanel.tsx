@@ -420,14 +420,16 @@ export default function ChatPanel() {
                     >
                       Continue
                     </button>
-                    <button
-                      className="btn small"
-                      onClick={() =>
-                        set({ overlay: "settings", settingsTab: "models" })
-                      }
-                    >
-                      Raise the limit
-                    </button>
+                    {m.limit !== "steps" && (
+                      <button
+                        className="btn small"
+                        onClick={() =>
+                          set({ overlay: "settings", settingsTab: "models" })
+                        }
+                      >
+                        Raise the limit
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

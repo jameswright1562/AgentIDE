@@ -264,6 +264,49 @@ describe("the chat", () => {
     );
   });
 
+  it("an insert before line 1 shows as an insert on its OK card, not a replacement", async () => {
+    script([
+      {
+        tools: [
+          {
+            name: "edit_file",
+            args: {
+              path: "web/app.ts",
+              start_line: 1,
+              end_line: 0,
+              old_text: "",
+              new_text: "// added\n",
+            },
+          },
+        ],
+      },
+      { content: "Skipped." },
+    ]);
+    const turn = a.chat.ask("Add a comment at the top");
+    const card = (await waitFor(() => pendingConfirm(a), "the OK card")) as any;
+    assert.strictEqual(card.title, "Edit web/app.ts (before line 1)?");
+    assert.strictEqual(card.before, "", "no existing line is shown as replaced");
+    assert.strictEqual(card.startLine, 1);
+    assert.strictEqual(card.endLine, 0);
+    a.chat.tutor.answerConfirm(card.id, "denied");
+    await turn;
+  });
+
+  it("running out of tool rounds says so and offers Continue", async () => {
+    script(
+      Array.from({ length: 14 }, () => ({
+        tools: [{ name: "list_files", args: {} }],
+      })),
+    );
+    await a.chat.ask("Look around a lot");
+    assert.strictEqual(fake.requests.length, 14);
+    const notice = a.chat.entries().at(-1) as any;
+    assert.strictEqual(notice.role, "notice");
+    assert.strictEqual(notice.limit, "steps");
+    assert.strictEqual(notice.action, "continue");
+    assert.match(notice.content, /stopped after 14 rounds/);
+  });
+
   it("stopping while an OK card is open skips it and ends the turn", async () => {
     script([
       { tools: [{ name: "run_file", args: { path: "hello.py" } }] },
