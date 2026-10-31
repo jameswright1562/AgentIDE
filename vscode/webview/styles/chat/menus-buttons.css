@@ -1,0 +1,197 @@
+/* The header's icon buttons, the past-chats menu and the find bar, then the API-key banner, the shared
+   .btn buttons and the keyboard focus ring. */
+button.icon {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 4px;
+  width: 25px;
+  height: 27px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+button.icon:hover:not(:disabled),
+button.icon[aria-expanded="true"] {
+  background: var(--vscode-toolbar-hoverBackground, var(--accent-soft));
+  color: var(--accent);
+}
+.history {
+  display: flex;
+}
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 7px);
+  z-index: 10;
+  width: min(320px, 100%);
+  max-height: 60vh;
+  overflow: auto;
+  background: var(
+    --vscode-menu-background,
+    var(--vscode-editorWidget-background)
+  );
+  color: var(--vscode-menu-foreground, var(--vscode-foreground));
+  border: 1px solid
+    var(
+      --vscode-menu-border,
+      var(--vscode-widget-border, var(--vscode-contrastBorder, transparent))
+    );
+  border-radius: var(--radius);
+  box-shadow: 0 12px 32px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.3));
+  padding: 6px 0;
+  animation: pop-in 0.2s var(--ease);
+}
+.menu[hidden],
+[hidden] {
+  display: none !important;
+}
+.menu-head,
+.menu-empty {
+  padding: 7px 10px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.menu-head {
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.menu-item:hover {
+  background: var(
+    --vscode-menu-selectionBackground,
+    var(--vscode-list-hoverBackground)
+  );
+  color: var(--vscode-menu-selectionForeground, inherit);
+}
+.menu-item.current {
+  font-weight: 600;
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 var(--accent);
+}
+.menu-item .t {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.menu-item .when {
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.menu-item button.armed {
+  color: var(--vscode-errorForeground);
+}
+.chat-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 3px 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.menu-item.current .chat-choice {
+  font-weight: 600;
+}
+.history-query {
+  display: block;
+  width: calc(100% - 20px);
+  margin: 4px 10px 8px;
+}
+.history-query,
+.find-query {
+  min-width: 0;
+  padding: 7px 8px;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--border));
+  border-radius: 6px;
+}
+.find-bar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 12px;
+  flex: none;
+  border-bottom: 1px solid var(--border);
+  animation: pop-in 0.2s var(--ease);
+}
+.find-query {
+  flex: 1;
+  width: 80px;
+}
+.find-count {
+  white-space: nowrap;
+  font-size: 11px;
+  color: var(--vscode-descriptionForeground);
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--vscode-inputValidation-warningBackground);
+  border-bottom: 1px solid var(--vscode-inputValidation-warningBorder);
+  flex: none;
+  font-size: 11px;
+}
+.banner span {
+  flex: 1;
+}
+.banner button,
+.btn {
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.btn:hover:not(:disabled),
+.banner button:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+  border-color: var(--accent);
+}
+.btn.primary {
+  background: var(--gradient);
+  color: var(--vscode-button-foreground);
+  border-color: transparent;
+  font-weight: 600;
+}
+.btn.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.btn.small {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+[data-ref]:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder, var(--accent));
+  outline-offset: 2px;
+}

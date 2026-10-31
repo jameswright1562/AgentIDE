@@ -1,0 +1,213 @@
+/* The server cards, the status pill, the on/off switch and the buttons. */
+/* cards */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s var(--ease);
+}
+.card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 9%, transparent);
+  transform: translateY(-1px);
+}
+.card.state-connected {
+  border-color: color-mix(in srgb, var(--green) 40%, var(--border));
+}
+.card.state-connected::before {
+  content: "";
+  position: absolute;
+  inset: 0 16px auto;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(90deg, var(--green), var(--accent));
+  opacity: 0.8;
+}
+.card.state-error {
+  border-color: color-mix(in srgb, var(--red) 40%, var(--border));
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.logo {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--text) 6%, var(--bg));
+  border: 1px solid var(--border);
+}
+.logo.brand-figma {
+  padding: 8px 11px;
+}
+.logo.generic {
+  display: grid;
+  place-items: center;
+  background: var(--logo-gradient);
+  color: var(--bg);
+  border: 0;
+}
+.logo.generic .codicon {
+  font-size: 18px;
+}
+.titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: -0.2px;
+}
+.sub {
+  color: var(--muted);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.status {
+  display: flex;
+  margin-top: -4px;
+}
+.help,
+.error {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.error {
+  color: var(--red);
+}
+
+/* status pill and switch */
+.pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  white-space: nowrap;
+}
+.pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.pill[data-state="connected"] {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+}
+.pill[data-state="connected"] .pill-dot {
+  animation: pulse 2s ease-in-out infinite;
+}
+.pill[data-state="connecting"] {
+  color: var(--accent);
+}
+.pill[data-state="signin"] {
+  color: var(--yellow);
+  background: color-mix(in srgb, var(--yellow) 12%, transparent);
+}
+.pill[data-state="error"] {
+  color: var(--red);
+  background: color-mix(in srgb, var(--red) 12%, transparent);
+}
+.switch {
+  flex: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  padding: 0;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.switch span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform 0.25s var(--ease);
+}
+.switch[aria-checked="true"] {
+  background: var(--logo-gradient);
+  border-color: transparent;
+}
+.switch[aria-checked="true"] span {
+  transform: translateX(14px);
+  background: var(--bg);
+}
+
+/* buttons */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    transform 0.18s var(--ease);
+}
+.btn:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn.primary {
+  border-color: transparent;
+  background: var(--vscode-button-background, var(--accent));
+  color: var(--vscode-button-foreground, var(--bg));
+}
+.btn.primary:hover {
+  background: var(--vscode-button-hoverBackground, var(--accent));
+}
+.btn.quiet {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.btn.quiet:hover {
+  color: var(--red);
+}

@@ -1,117 +1,26 @@
 // Connections to MCP servers you add (Figma, Jira and Confluence, or your own). Their tools become
 // tutor tools named <server>__<tool>, offered to every provider. Plain Node: the VS Code extension
 // supplies where secrets live and how to open the browser for sign-in.
-import { createServer, type Server as HttpServer } from 'http'
-import { randomBytes } from 'crypto'
+// The sign-in pieces (secrets, OAuth provider, callback server) live in ./mcp-client/.
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js'
 import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js'
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
-import { UnauthorizedError, type OAuthClientProvider } from '@modelcontextprotocol/sdk/client/auth.js'
-import type { OAuthClientInformationMixed, OAuthClientMetadata, OAuthTokens } from '@modelcontextprotocol/sdk/shared/auth.js'
-import type { McpServer, McpState, ToolDef } from '../shared/types'
+import { UnauthorizedError } from '@modelcontextprotocol/sdk/client/auth.js'
+import type { McpServer, ToolDef } from '../shared/types'
 export type { McpAsk, McpAuth, McpServer, McpState } from '../shared/types'
 import { clip, log } from '../core/log'
-
-
-export interface McpToolInfo {
-  server: string
-  name: string // the server's own name for it
-  tool: string // what the tutor calls it: <server>__<name>
-  title: string
-  description: string
-  readOnly: boolean
-  inputSchema: Record<string, unknown>
-}
-
-export interface McpStatus {
-  state: McpState
-  error?: string
-  tools: McpToolInfo[]
-  serverName?: string // what the server calls itself
-}
-
-// PromiseLike, so VS Code's SecretStorage (which returns Thenables) fits as it is.
-export interface McpSecrets {
-  get(key: string): PromiseLike<string | undefined>
-  store(key: string, value: string): PromiseLike<void>
-  delete(key: string): PromiseLike<void>
-}
-
-export interface McpEnv {
-  secrets: McpSecrets
-  openBrowser(url: string): void
-  version: string
-}
+import { CallbackServer } from './mcp-client/callback-server'
+import { SignIn, authHeaderKey } from './mcp-client/sign-in'
+import type { McpEnv, McpStatus, McpToolInfo } from './mcp-client/types'
+export type { McpEnv, McpSecrets, McpStatus, McpToolInfo } from './mcp-client/types'
+export { authHeaderKey }
 
 const SEP = '__'
-const CALLBACK_PORT = 33418 // fixed: sign-in providers only send you back to an address registered up front
-const REDIRECT = `http://127.0.0.1:${CALLBACK_PORT}/callback`
 const RESULT_MAX = 24_000
-const secretKey = (id: string, what: string) => `agentide.mcp.${id}.${what}`
-// The header value a server with 'basic' or 'bearer' auth sends (stored as one secret).
-export const authHeaderKey = (id: string) => secretKey(id, 'authorization')
 
 export const toolName = (server: string, name: string): string => `${server}${SEP}${name}`.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64)
 export const serverOf = (tool: string): string | null => (tool.includes(SEP) ? tool.slice(0, tool.indexOf(SEP)) : null)
-
-// Remembers a server's sign-in in the secret store (OAuth client registration, tokens, the PKCE verifier).
-class SignIn implements OAuthClientProvider {
-  interactive = false // only a Sign in click opens the browser, never a background reconnect
-  private verifier = ''
-  readonly stateValue = randomBytes(16).toString('hex')
-
-  constructor(
-    private id: string,
-    private env: McpEnv
-  ) {}
-
-  get redirectUrl(): string {
-    return REDIRECT
-  }
-  get clientMetadata(): OAuthClientMetadata {
-    return {
-      client_name: 'AgentIDE',
-      redirect_uris: [REDIRECT],
-      grant_types: ['authorization_code', 'refresh_token'],
-      response_types: ['code'],
-      token_endpoint_auth_method: 'none'
-    }
-  }
-  state(): string {
-    return this.stateValue
-  }
-  private async read<T>(what: string): Promise<T | undefined> {
-    const raw = await this.env.secrets.get(secretKey(this.id, what))
-    try {
-      return raw ? (JSON.parse(raw) as T) : undefined
-    } catch {
-      return undefined
-    }
-  }
-  clientInformation = () => this.read<OAuthClientInformationMixed>('client')
-  async saveClientInformation(info: OAuthClientInformationMixed): Promise<void> {
-    await this.env.secrets.store(secretKey(this.id, 'client'), JSON.stringify(info))
-  }
-  tokens = () => this.read<OAuthTokens>('tokens')
-  async saveTokens(t: OAuthTokens): Promise<void> {
-    await this.env.secrets.store(secretKey(this.id, 'tokens'), JSON.stringify(t))
-  }
-  redirectToAuthorization(url: URL): void {
-    if (this.interactive) this.env.openBrowser(url.toString())
-  }
-  saveCodeVerifier(v: string): void {
-    this.verifier = v
-  }
-  codeVerifier(): string {
-    return this.verifier
-  }
-  async invalidateCredentials(scope: 'all' | 'client' | 'tokens' | 'verifier' | 'discovery'): Promise<void> {
-    if (scope === 'all' || scope === 'client') await this.env.secrets.delete(secretKey(this.id, 'client'))
-    if (scope === 'all' || scope === 'tokens') await this.env.secrets.delete(secretKey(this.id, 'tokens'))
-    if (scope === 'all' || scope === 'verifier') this.verifier = ''
-  }
-}
 
 interface Conn {
   config: McpServer
@@ -123,8 +32,7 @@ interface Conn {
 
 export class McpHub {
   private conns = new Map<string, Conn>()
-  private callbacks = new Map<string, (code: string) => void>() // OAuth state -> waiting sign-in
-  private callbackServer: HttpServer | null = null
+  private callback = new CallbackServer()
   onChange: () => void = () => {}
 
   constructor(private env: McpEnv) {}
@@ -221,7 +129,7 @@ export class McpHub {
     c.signIn = signIn
     this.set(c, { state: 'signin', error: 'Finish signing in in your browser…', tools: [] })
     const transport = new StreamableHTTPClientTransport(new URL(c.config.url), { authProvider: signIn })
-    const wait = this.waitForCode(signIn.stateValue)
+    const wait = this.callback.waitForCode(signIn.stateValue)
     try {
       try {
         const probe = new Client({ name: 'AgentIDE', version: this.env.version })
@@ -244,7 +152,7 @@ export class McpHub {
       wait.cancel()
       this.set(c, { state: 'signin', error: friendly(e, c.config), tools: [] })
     } finally {
-      this.stopCallbackServerIfIdle()
+      this.callback.stopIfIdle()
     }
   }
 
@@ -259,7 +167,7 @@ export class McpHub {
 
   dispose(): void {
     for (const id of this.conns.keys()) void this.close(id)
-    this.callbackServer?.close()
+    this.callback.close()
   }
 
   // --- connecting
@@ -338,63 +246,6 @@ export class McpHub {
       this.set(c, { state: 'error', error: friendly(e, s), tools: [] })
     }
   }
-
-  // --- the page the sign-in sends the browser back to
-
-  private waitForCode(state: string): { code: Promise<string>; cancel(): void } {
-    let timer: NodeJS.Timeout | undefined
-    const cancel = () => {
-      clearTimeout(timer)
-      this.callbacks.delete(state)
-    }
-    const code = new Promise<string>((resolve, reject) => {
-      timer = setTimeout(() => {
-        cancel()
-        reject(new Error('Sign-in timed out. Try again.'))
-      }, 5 * 60_000)
-      this.callbacks.set(state, (value) => {
-        cancel()
-        resolve(value)
-      })
-      this.startCallbackServer().catch((e) => {
-        cancel()
-        reject(e)
-      })
-    })
-    code.catch(() => undefined) // reported where it is awaited; a cancelled wait is never awaited
-    return { code, cancel }
-  }
-
-  private startCallbackServer(): Promise<void> {
-    if (this.callbackServer) return Promise.resolve()
-    return new Promise((resolve, reject) => {
-      const server = createServer((req, res) => {
-        const u = new URL(req.url ?? '/', REDIRECT)
-        const code = u.searchParams.get('code')
-        const done = this.callbacks.get(u.searchParams.get('state') ?? '')
-        const ok = u.pathname === '/callback' && !!code && !!done
-        res.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8' })
-        res.end(callbackPage(ok, u.searchParams.get('error_description') || u.searchParams.get('error')))
-        if (ok) {
-          this.callbacks.delete(u.searchParams.get('state')!)
-          done!(code!)
-        }
-      })
-      server.once('error', (e: NodeJS.ErrnoException) =>
-        reject(new Error(e.code === 'EADDRINUSE' ? `Port ${CALLBACK_PORT} is busy, so the sign-in can't finish. Close the other app using it and try again.` : e.message))
-      )
-      server.listen(CALLBACK_PORT, '127.0.0.1', () => {
-        this.callbackServer = server
-        resolve()
-      })
-    })
-  }
-
-  private stopCallbackServerIfIdle(): void {
-    if (this.callbacks.size || !this.callbackServer) return
-    this.callbackServer.close()
-    this.callbackServer = null
-  }
 }
 
 function friendly(e: unknown, s?: McpServer): string {
@@ -404,8 +255,3 @@ function friendly(e: unknown, s?: McpServer): string {
   if (/\b403\b|forbidden/i.test(msg)) return `The server refused access (403). ${msg.slice(0, 160)}`
   return msg.slice(0, 300)
 }
-
-const callbackPage = (ok: boolean, error: string | null) => `<!doctype html><html><head><meta charset="utf-8"><title>AgentIDE</title>
-<style>body{font:15px -apple-system,Segoe UI,sans-serif;background:#11151e;color:#d6deeb;display:grid;place-items:center;height:100vh;margin:0}
-div{text-align:center}h1{font-size:22px;background:linear-gradient(110deg,#8fa8ff,#c792ea);-webkit-background-clip:text;color:transparent}</style></head>
-<body><div><h1>${ok ? 'Signed in' : 'Sign-in failed'}</h1><p>${ok ? 'You can close this tab and go back to VS Code.' : String(error ?? 'Something went wrong.').replace(/[<>&]/g, '')}</p></div></body></html>`

@@ -1,0 +1,278 @@
+/* The footer: quick actions, the text box and its buttons, the queue of waiting messages and the @ mentions
+   menu. Two rules sit here only because they did originally, and moving them would change rule order:
+   the usage tooltip's "This chat" total, and the Connections button's badge. */
+/* input */
+.footer {
+  position: relative;
+  flex: none;
+  padding: 12px 12px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.quick-actions .btn {
+  font-size: 10px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+.quick-actions .btn .codicon {
+  font-size: 12px;
+  color: var(--accent);
+}
+.quick-actions .btn:hover {
+  color: var(--text);
+  background: var(--accent-soft);
+}
+.composer-status {
+  min-height: 14px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: center;
+}
+.context {
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-height: 14px;
+}
+.context .codicon {
+  color: var(--accent);
+  font-size: 11px;
+  margin-right: 3px;
+}
+.context:empty {
+  display: none;
+}
+.input {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  background: var(--vscode-input-background, var(--surface));
+  border: 1px solid var(--vscode-input-border, var(--border));
+  border-radius: 11px;
+  padding: 9px 7px 9px 11px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.input:focus-within {
+  border-color: var(--vscode-focusBorder, var(--accent));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.is-busy .input::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: -1px;
+  height: 1px;
+  background: var(--logo-gradient);
+  background-size: 200% 100%;
+  animation: working 2.4s ease-in-out infinite;
+}
+textarea {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--vscode-input-foreground, var(--text));
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 4px 0;
+  max-height: 220px;
+}
+textarea::placeholder {
+  color: var(--vscode-input-placeholderForeground);
+}
+.send {
+  background: var(--gradient);
+  color: var(--vscode-button-foreground);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  width: 29px;
+  height: 29px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+}
+.send:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.send:active:not(:disabled) {
+  transform: scale(0.93);
+}
+.send.stop {
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+.send.steer {
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+.send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.send[hidden] {
+  display: none;
+}
+
+/* messages waiting for the tutor to finish */
+.queue {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 7px;
+  max-height: 96px;
+  overflow-y: auto;
+}
+.queue[hidden] {
+  display: none;
+}
+.queued {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 8px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 10px;
+}
+.queued .codicon {
+  flex: none;
+  color: var(--accent);
+  font-size: 11px;
+}
+.queued-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.queued .icon {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+}
+
+.usage-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+}
+.usage-total b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* @ mentions: the menu above the text box, and chips in sent messages */
+.mention-menu {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-bottom: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--vscode-widget-border, var(--border));
+  background: var(--vscode-editorSuggestWidget-background, var(--surface));
+  box-shadow: 0 8px 24px var(--vscode-widget-shadow, #0005);
+  animation: pop-in 0.16s var(--ease);
+}
+.mention-menu[hidden] {
+  display: none;
+}
+.mention-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+.mention-item.on,
+.mention-item:hover {
+  background: var(
+    --vscode-editorSuggestWidget-selectedBackground,
+    var(--vscode-list-activeSelectionBackground, var(--accent-soft))
+  );
+  color: var(
+    --vscode-editorSuggestWidget-selectedForeground,
+    var(--vscode-list-activeSelectionForeground, var(--text))
+  );
+}
+.mention-label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mention-detail {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mention {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 0.92em;
+}
+
+/* the Connections button's count of connected MCP servers */
+.connections {
+  position: relative;
+}
+.connections .badge {
+  position: absolute;
+  top: -2px;
+  right: -3px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--vscode-charts-green, #6fdc8c);
+  color: var(--vscode-editor-background, #0f131b);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+}
+.connections .badge[hidden] {
+  display: none;
+}

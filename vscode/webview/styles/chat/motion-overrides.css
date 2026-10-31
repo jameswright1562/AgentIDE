@@ -1,0 +1,285 @@
+/* Animated text and the keyframes, then the overrides that must come last: wide, narrow and short panels,
+   high-contrast themes and reduced motion. */
+/* animated text: streamed words fade in, status text shimmers, titles carry a slow gradient */
+.fresh {
+  animation: word-in 0.38s ease-out both;
+}
+.shimmer {
+  color: transparent;
+  background: linear-gradient(
+    100deg,
+    var(--muted) 0%,
+    var(--muted) 38%,
+    var(--text) 50%,
+    var(--muted) 62%,
+    var(--muted) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 1.9s linear infinite;
+}
+.activity[data-state="thinking"] .activity-label {
+  color: transparent;
+  background: linear-gradient(
+    100deg,
+    var(--accent) 0%,
+    var(--accent) 35%,
+    var(--accent-2) 50%,
+    var(--accent) 65%,
+    var(--accent) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 2.2s linear infinite;
+}
+.typing .shimmer {
+  margin-left: 4px;
+  font-size: 11px;
+  line-height: 5px;
+}
+.working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  font-size: 11.5px;
+  animation: message-in 0.28s var(--ease);
+}
+.working-mark {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  padding: 3px;
+  border-radius: 6px;
+  background: var(--logo-gradient);
+  color: var(--vscode-editor-background, #0f131b);
+  animation: mark-spin 2.4s var(--ease) infinite;
+}
+.brand-name,
+.empty h3 {
+  color: transparent;
+  background: linear-gradient(
+    110deg,
+    var(--text) 0%,
+    var(--text) 30%,
+    var(--accent) 50%,
+    var(--accent-2) 62%,
+    var(--text) 80%,
+    var(--text) 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: title-pan 9s ease-in-out infinite alternate;
+}
+.brand-name .brand-dot {
+  -webkit-text-fill-color: var(--accent-2);
+}
+@keyframes word-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes title-pan {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+@keyframes mark-spin {
+  0%,
+  20% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(0.88);
+  }
+  80%,
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes logo-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(-12deg) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(-5deg) scale(1);
+  }
+}
+@keyframes activity-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px transparent;
+  }
+}
+@keyframes cursor-blink {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+@keyframes working {
+  0%,
+  100% {
+    opacity: 0.35;
+    background-position: 0% 50%;
+  }
+  50% {
+    opacity: 1;
+    background-position: 100% 50%;
+  }
+}
+
+@media (min-width: 600px) {
+  .list {
+    padding: 24px 28px 16px;
+  }
+  .footer {
+    padding: 14px 24px 12px;
+  }
+  .suggestions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 300px) {
+  .header {
+    padding-inline: 10px;
+  }
+  .list {
+    padding-inline: 10px;
+  }
+  .footer {
+    padding-inline: 10px;
+  }
+  .activity {
+    padding-inline: 0;
+    font-size: 9px;
+  }
+  .brand-name {
+    font-size: 14px;
+  }
+  .quick-actions {
+    gap: 3px;
+  }
+  .quick-actions .btn {
+    font-size: 9px;
+    padding-inline: 5px;
+  }
+  .empty h3 {
+    font-size: 21px;
+  }
+}
+@media (max-height: 600px) {
+  .empty {
+    padding-top: 12px;
+  }
+  .empty .logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+  }
+}
+
+body.vscode-high-contrast,
+body.vscode-high-contrast-light {
+  --accent: var(--vscode-focusBorder);
+  --accent-2: var(--vscode-focusBorder);
+  --accent-soft: var(--bg);
+  --border: var(--vscode-contrastBorder, var(--vscode-focusBorder));
+  --gradient: var(--vscode-button-background);
+  --logo-gradient: var(--vscode-button-background);
+}
+body.vscode-high-contrast .chat,
+body.vscode-high-contrast-light .chat {
+  background: var(--bg);
+}
+body.vscode-high-contrast :is(.brand-name, .empty h3, .shimmer, .activity-label),
+body.vscode-high-contrast-light
+  :is(.brand-name, .empty h3, .shimmer, .activity-label) {
+  color: var(--text) !important;
+  background: none !important;
+  animation: none !important;
+}
+body.vscode-high-contrast .suggestions button,
+body.vscode-high-contrast-light .suggestions button {
+  background: var(--bg);
+}
+body.vscode-high-contrast .logo::before,
+body.vscode-high-contrast-light .logo::before {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .suggestions button:hover,
+  .suggestions button:hover > .codicon,
+  .send:hover:not(:disabled),
+  .send:active:not(:disabled) {
+    transform: none;
+  }
+  .typing i {
+    opacity: 0.6;
+  }
+  .shimmer {
+    color: var(--muted);
+    background: none;
+  }
+  .activity[data-state="thinking"] .activity-label {
+    color: var(--accent);
+    background: none;
+  }
+}

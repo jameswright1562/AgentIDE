@@ -1,7 +1,9 @@
 // Open files, editor models, saving and switching. Everything that needs to
 // "move the user to a file" (including the AI tutor) goes through here.
-import { monaco } from "../monaco";
-import { flushChats, loadChatsFor } from "../ai/chats";
+// This module owns switching workspaces and re-exports the rest, so it stays the one import
+// path: editor and models are in models.ts, open/save/close in files.ts, reloading files
+// that changed on disk in diskSync.ts, and folder-list changes in workspaceFile.ts.
+import { loadChatsFor } from "../ai/chats";
 import type { Plan, PlanState } from "../../../core/types";
 import { uniqueNames } from "../../../core/paths";
 import type { SearchHit } from "@shared/types";
@@ -10,215 +12,39 @@ import {
   set,
   toast,
   basename,
-  dirname,
   rel,
   useStore,
   type WorkspaceFolder,
 } from "../store";
+import { getEditor, getModel, resetModelState } from "./models";
+import { openFile } from "./files";
+import { carryOver, writeWorkspaceFile } from "./workspaceFile";
 
-let editor: monaco.editor.IStandaloneCodeEditor | null = null;
-const savedVersion = new Map<string, number>();
-const viewStates = new Map<string, monaco.editor.ICodeEditorViewState | null>();
-
-export const uri = (path: string) => monaco.Uri.file(path);
-export const getModel = (path: string) => monaco.editor.getModel(uri(path));
-
-export function setEditor(e: monaco.editor.IStandaloneCodeEditor | null): void {
-  editor = e;
-  const active = get().activePath;
-  if (e && active) showModel(active);
-}
-export const getEditor = () => editor;
-
-function trackDirty(path: string, model: monaco.editor.ITextModel): void {
-  model.onDidChangeContent(() => {
-    const dirty = model.getAlternativeVersionId() !== savedVersion.get(path);
-    if (get().dirty[path] !== dirty)
-      set({ dirty: { ...get().dirty, [path]: dirty } });
-  });
-}
+export {
+  uri,
+  getModel,
+  setEditor,
+  getEditor,
+  isGenerated,
+  ensureModel,
+  languageOf,
+} from "./models";
+export {
+  openFile,
+  saveFile,
+  saveAll,
+  closeTab,
+  readText,
+  onSaved,
+  displayPath,
+} from "./files";
+export { onDiskChanged } from "./diskSync";
 
 const folderListeners = new Set<(root: string) => void>();
 export const onFolderOpened = (fn: (root: string) => void) => (
   folderListeners.add(fn),
   () => folderListeners.delete(fn)
 );
-const savedListeners = new Set<(path: string) => void>();
-export const onSaved = (fn: (path: string) => void) => (
-  savedListeners.add(fn),
-  () => savedListeners.delete(fn)
-);
-
-// Files the language server generates for you to read (e.g. Swift's own source interface).
-export const isGenerated = (path: string) =>
-  path.includes("/sourcekit-lsp/GeneratedInterfaces/");
-
-// Loads a file into an editor model without showing it.
-export async function ensureModel(
-  path: string,
-): Promise<monaco.editor.ITextModel> {
-  let model = getModel(path);
-  if (model) return model;
-  const content = await window.api.readFile(path);
-  model = getModel(path); // could have been created while awaiting
-  if (model) return model;
-  model = monaco.editor.createModel(content, undefined, uri(path));
-  savedVersion.set(path, model.getAlternativeVersionId());
-  trackDirty(path, model);
-  return model;
-}
-
-function showModel(path: string): void {
-  const model = getModel(path);
-  if (!editor || !model) return;
-  const current = editor.getModel();
-  if (current === model) return;
-  if (current) viewStates.set(current.uri.fsPath, editor.saveViewState());
-  editor.setModel(model);
-  editor.updateOptions({ readOnly: isGenerated(path) });
-  const vs = viewStates.get(path);
-  if (vs) editor.restoreViewState(vs);
-}
-
-export async function openFile(
-  path: string,
-  opts: { line?: number; endLine?: number; col?: number; focus?: boolean } = {},
-): Promise<boolean> {
-  try {
-    await ensureModel(path);
-  } catch {
-    toast(`Couldn't open ${basename(path)}`);
-    return false;
-  }
-  const { tabs } = get();
-  set({ tabs: tabs.includes(path) ? tabs : [...tabs, path], activePath: path });
-  showModel(path);
-  if (editor && opts.line) {
-    const line = Math.max(
-      1,
-      Math.min(opts.line, editor.getModel()!.getLineCount()),
-    );
-    editor.revealLinesInCenterIfOutsideViewport(
-      line,
-      opts.endLine || line,
-      monaco.editor.ScrollType.Smooth,
-    );
-    editor.setPosition({ lineNumber: line, column: opts.col || 1 });
-  }
-  if (opts.focus !== false) editor?.focus();
-  persistSession();
-  return true;
-}
-
-export async function saveFile(path = get().activePath): Promise<void> {
-  if (!path) return;
-  const model = getModel(path);
-  if (!model) return;
-  try {
-    await window.api.writeFile(path, model.getValue());
-    savedVersion.set(path, model.getAlternativeVersionId());
-    set({ dirty: { ...get().dirty, [path]: false } });
-    savedListeners.forEach((fn) => fn(path));
-  } catch (e) {
-    toast(`Save failed: ${(e as Error).message}`);
-  }
-}
-
-export async function saveAll(): Promise<void> {
-  for (const [p, d] of Object.entries(get().dirty)) if (d) await saveFile(p);
-}
-
-export function closeTab(path = get().activePath): void {
-  if (!path) return;
-  if (
-    get().dirty[path] &&
-    !confirm(`${basename(path)} has unsaved changes. Close anyway?`)
-  )
-    return;
-  const { tabs, activePath } = get();
-  const i = tabs.indexOf(path);
-  const next = tabs.filter((t) => t !== path);
-  const model = getModel(path);
-  model?.dispose();
-  savedVersion.delete(path);
-  viewStates.delete(path);
-  const dirty = { ...get().dirty };
-  delete dirty[path];
-  let active = activePath;
-  if (activePath === path) active = next[Math.min(i, next.length - 1)] ?? null;
-  set({ tabs: next, dirty, activePath: active });
-  if (active) showModel(active);
-  else editor?.setModel(null);
-  persistSession();
-}
-
-// Text of a file: live editor buffer if open, otherwise from disk.
-export async function readText(path: string): Promise<string> {
-  const m = getModel(path);
-  if (m) return m.getValue();
-  return window.api.readFile(path);
-}
-
-// Reload clean open files when they change on disk (e.g. edited in another app).
-export async function onDiskChanged(paths: string[]): Promise<void> {
-  for (const p of paths) {
-    const m = getModel(p);
-    if (!m || get().dirty[p]) continue;
-    try {
-      const text = await window.api.readFile(p);
-      if (text !== m.getValue()) {
-        m.pushEditOperations([], [minimalEdit(m, text)], () => null);
-        savedVersion.set(p, m.getAlternativeVersionId());
-        set({ dirty: { ...get().dirty, [p]: false } });
-      }
-    } catch {
-      /* deleted */
-    }
-  }
-}
-
-// Replace only the lines that differ, so notes and cursors on unchanged lines stay put.
-function minimalEdit(
-  m: monaco.editor.ITextModel,
-  text: string,
-): monaco.editor.IIdentifiedSingleEditOperation {
-  const a = m.getLinesContent();
-  const b = text.split(/\r?\n/);
-  let pre = 0;
-  while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++;
-  let suf = 0;
-  while (
-    suf < a.length - pre &&
-    suf < b.length - pre &&
-    a[a.length - 1 - suf] === b[b.length - 1 - suf]
-  )
-    suf++;
-  const endLine = a.length - suf;
-  const middle = b.slice(pre, b.length - suf);
-  if (pre < endLine) {
-    // replace whole lines pre+1..endLine
-    return {
-      range: new monaco.Range(pre + 1, 1, endLine, m.getLineMaxColumn(endLine)),
-      text: middle.join("\n"),
-    };
-  }
-  // pure insertion before line pre+1
-  if (pre < a.length)
-    return {
-      range: new monaco.Range(pre + 1, 1, pre + 1, 1),
-      text: middle.join("\n") + "\n",
-    };
-  const last = a.length;
-  return {
-    range: new monaco.Range(
-      last,
-      m.getLineMaxColumn(last),
-      last,
-      m.getLineMaxColumn(last),
-    ),
-    text: "\n" + middle.join("\n"),
-  };
-}
 
 // A workspace is one folder, or several (opened from a .code-workspace file, or built up
 // with "Add Folder to Workspace"). Notes, plans, chats and open tabs are saved per workspace.
@@ -280,8 +106,7 @@ export async function openWorkspace(
   for (const t of [...get().tabs]) {
     getModel(t)?.dispose();
   }
-  savedVersion.clear();
-  viewStates.clear();
+  resetModelState();
   // read saved notes before switching, so the save hook below can't overwrite them
   let annotations = [];
   let planState: PlanState = { plans: [], activePlanId: null };
@@ -317,7 +142,7 @@ export async function openWorkspace(
     plan: planState.plans.find((p) => p.id === planState.activePlanId) ?? null,
     problems: [],
   });
-  editor?.setModel(null);
+  getEditor()?.setModel(null);
   await window.api.watch(folders.map((f) => f.path));
   await loadChatsFor(key);
   folderListeners.forEach((fn) => fn(root));
@@ -397,76 +222,6 @@ export async function saveWorkspaceAs(file: string): Promise<void> {
   await writeWorkspaceFile(file, get().folders);
   await carryOver(file);
   await openWorkspace(get().folders, file);
-}
-
-// The workspace is getting a new key (folders added/removed, or saved as a file): bring its
-// notes, plan, open tabs and chats along, unless the new key already has its own.
-async function carryOver(to: string): Promise<void> {
-  const from = get().wsKey;
-  if (!from || from === to) return;
-  await flushChats();
-  for (const k of ["notes:", "plan:", "plans:", "session:"]) {
-    const v = localStorage.getItem(k + from);
-    if (v !== null && localStorage.getItem(k + to) === null)
-      localStorage.setItem(k + to, v);
-  }
-  const chats = (await window.api.loadChats(to)) as {
-    chats?: unknown[];
-  } | null;
-  if (!chats?.chats?.length) {
-    const old = await window.api.loadChats(from);
-    if (old) await window.api.saveChats(to, old);
-  }
-}
-
-async function writeWorkspaceFile(
-  file: string,
-  folders: WorkspaceFolder[],
-): Promise<void> {
-  const base = dirname(file);
-  let existing: Record<string, unknown> = {};
-  try {
-    existing = JSON.parse(await window.api.readFile(file)); // keep its settings etc. if it's plain JSON
-  } catch {
-    /* new file, or has comments: write just the folders */
-  }
-  const relTo = (p: string) =>
-    p.startsWith(base + "/") ? p.slice(base.length + 1) : p === base ? "." : p;
-  const json = {
-    ...existing,
-    folders: folders.map((f) =>
-      f.name === basename(f.path)
-        ? { path: relTo(f.path) }
-        : { name: f.name, path: relTo(f.path) },
-    ),
-  };
-  await window.api.writeFile(file, JSON.stringify(json, null, 2) + "\n");
-}
-
-function persistSession(): void {
-  const { wsKey, tabs, activePath } = get();
-  if (!wsKey) return;
-  try {
-    // generated files live in a temp folder and go stale, so don't reopen them next time
-    const keep = tabs.filter((t) => !isGenerated(t));
-    localStorage.setItem(
-      "session:" + wsKey,
-      JSON.stringify({
-        tabs: keep,
-        active: activePath && !isGenerated(activePath) ? activePath : keep[0],
-      }),
-    );
-  } catch {
-    /* ignore */
-  }
-}
-
-export function languageOf(path: string): string {
-  return getModel(path)?.getLanguageId() || "plaintext";
-}
-
-export function displayPath(path: string): string {
-  return rel(path);
 }
 
 // Keep open tutor notes across restarts, per workspace.

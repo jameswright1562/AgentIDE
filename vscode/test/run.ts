@@ -29,7 +29,17 @@ async function main(): Promise<void> {
     settings,
     JSON.stringify({ 'window.restoreWindows': 'none', 'workbench.startupEditor': 'none', 'telemetry.telemetryLevel': 'off', 'update.mode': 'none', 'security.workspace.trust.enabled': false, 'workbench.enableExperiments': false, 'extensions.autoUpdate': false }, null, 2)
   )
-  const suites: Record<string, string> = { dev: 'basics,chat,lifecycle,lmstudio,features', multiroot: 'multiroot', real: 'claude,chatgpt', installed: 'installed' }
+  const suites: Record<string, string> = {
+    dev: [
+      'basics', 'tools', 'notes', 'plans', 'saved-plans', 'run-file', // the extension: tools, notes, plans, run_file
+      'chat', 'chat-cards', 'chat-tools', 'chat-sessions', // the chat against a fake LLM
+      'lifecycle', 'lmstudio',
+      'providers', 'edit-file', 'learning', 'mcp', 'inline' // newer features
+    ].join(','),
+    multiroot: 'multiroot',
+    real: 'claude,chatgpt',
+    installed: 'installed'
+  }
   const files = process.env.AGENTIDE_TEST_FILES || suites[mode] || mode
   const workspace = mode === 'multiroot' ? projects.workspaceFile : projects.single
   await runTests({

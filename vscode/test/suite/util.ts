@@ -107,3 +107,14 @@ export const lastAssistant = (a: TutorApi) =>
     | { content: string }
     | undefined;
 export const writeText = (rel: string, s: string) => writeFileSync(p(rel), s);
+
+// The bug in the sample project's main file, and a note that points at it (shared by the tools, notes and plans tests).
+export const MAIN = "Sources/main.swift";
+export const note = {
+  path: MAIN,
+  start_line: 3,
+  kind: "change",
+  title: "Wrong operator",
+  message: "This should add, not subtract.\n\nUse `+`.",
+  suggestion: "    return a + b",
+};

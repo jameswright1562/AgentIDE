@@ -1,0 +1,338 @@
+/* The theme tokens, the page reset and the chat's outer shell, then the header: brand row, activity
+   status, model pill, reasoning dropdown and the usage ring with its tooltip. */
+:root {
+  --gap: 8px;
+  --radius: 10px;
+  --bg: var(
+    --vscode-sideBar-background,
+    var(--vscode-editor-background, #11151e)
+  );
+  --surface: var(
+    --vscode-editorWidget-background,
+    var(--vscode-input-background, #151a25)
+  );
+  --border: var(--vscode-panel-border, var(--vscode-widget-border, #1f2635));
+  --text: var(--vscode-foreground, #d6deeb);
+  --muted: var(--vscode-descriptionForeground, #8b95ad);
+  --accent: var(--vscode-textLink-foreground, #8fa8ff);
+  --accent-2: var(--vscode-charts-purple, #c792ea);
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--bg));
+  --gradient: linear-gradient(
+    135deg,
+    var(--vscode-button-background, #8fa8ff),
+    var(--vscode-button-hoverBackground, #a6baff)
+  );
+  --logo-gradient: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+body {
+  color: var(--text);
+  background: var(--bg);
+  font-family: var(
+    --vscode-font-family,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif
+  );
+  font-size: var(--vscode-font-size, 13px);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    color 0.18s,
+    box-shadow 0.18s,
+    transform 0.18s var(--ease);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.codicon {
+  vertical-align: middle;
+}
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+::selection {
+  background: var(--vscode-editor-selectionBackground, #2d3c63);
+}
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--vscode-scrollbarSlider-background, #ffffff20);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--vscode-scrollbarSlider-hoverBackground, #ffffff35);
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    color-mix(in srgb, var(--accent) 5%, transparent),
+    transparent 48%
+  );
+}
+
+/* header */
+.header {
+  position: relative;
+  padding: 14px 12px 10px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  z-index: 2;
+}
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--logo-gradient);
+  opacity: 0.65;
+}
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 13px;
+  min-width: 0;
+}
+.brand-logo,
+.logo,
+.assistant-avatar {
+  flex: none;
+  background: var(--logo-gradient);
+  color: var(--vscode-editor-background, #0f131b);
+}
+.brand-logo {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.brand-name {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.1;
+}
+.brand-dot {
+  color: var(--accent-2);
+}
+.title {
+  color: var(--muted);
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.activity {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 6px;
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: 10px;
+  flex: none;
+}
+.activity-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--vscode-charts-green, #6fdc8c);
+}
+.activity[data-state="thinking"] {
+  color: var(--accent);
+}
+.activity[data-state="thinking"] .activity-dot {
+  background: var(--accent);
+  animation: activity-pulse 1.8s ease-in-out infinite;
+}
+.activity[data-state="approval"] {
+  color: var(--vscode-charts-yellow, #f5c76a);
+}
+.activity[data-state="approval"] .activity-dot {
+  background: currentColor;
+}
+.toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.sp {
+  flex: 1;
+}
+.toolbar > button.icon,
+.history {
+  flex: none;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1;
+  height: 28px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0 7px;
+  cursor: pointer;
+  font-size: 10px;
+  text-align: left;
+}
+.pill > .codicon:first-child {
+  color: var(--accent);
+  font-size: 12px;
+}
+.pill > .codicon:last-child {
+  margin-left: auto;
+  font-size: 11px;
+}
+.pill:hover {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--accent-soft);
+}
+.pill-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* reasoning effort dropdown, next to the model pill */
+.reasoning {
+  flex: none;
+  height: 28px;
+  max-width: 76px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 0 4px;
+  font-size: 10px;
+  cursor: pointer;
+}
+.reasoning:hover,
+.reasoning:focus-visible {
+  border-color: var(--accent);
+  color: var(--text);
+  outline: none;
+}
+/* usage ring: how full the context window is; details in the tooltip */
+.usage {
+  position: relative;
+  flex: none;
+  width: 24px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  cursor: default;
+}
+.usage[hidden] {
+  display: none;
+}
+.usage svg {
+  width: 18px;
+  height: 18px;
+}
+.usage .ring-track {
+  stroke: var(--border);
+}
+.usage .ring-fill {
+  stroke: var(--accent);
+}
+.usage[data-level="mid"] .ring-fill {
+  stroke: var(--vscode-editorWarning-foreground, #cca700);
+}
+.usage[data-level="high"] .ring-fill {
+  stroke: var(--vscode-editorError-foreground, #f14c4c);
+}
+.usage[data-known="false"] .ring-track {
+  stroke-dasharray: 3 3;
+}
+.usage:focus-visible {
+  outline: 1px solid var(--accent);
+}
+.usage-tip {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  min-width: 190px;
+  padding: 8px 10px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.usage:hover .usage-tip,
+.usage:focus-visible .usage-tip {
+  display: block;
+}
+.usage-model {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.usage-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1px 14px;
+  color: var(--muted);
+}
+.usage-grid b {
+  color: var(--text);
+  font-weight: 600;
+  text-align: right;
+}

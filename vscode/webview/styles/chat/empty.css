@@ -1,0 +1,147 @@
+/* The empty state: logo, suggestions and the theme link. */
+/* empty state */
+.empty {
+  margin: auto;
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+  padding: 12px 0 10px;
+  color: var(--muted);
+}
+.empty .logo {
+  position: relative;
+  isolation: isolate;
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  margin: 0 auto 20px;
+  transform: rotate(-5deg);
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--accent) 16%, transparent);
+  animation: logo-in 0.65s var(--ease);
+}
+.empty .logo::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  border-radius: 28px;
+  border: 1px solid color-mix(in srgb, var(--accent) 13%, transparent);
+  transform: rotate(12deg);
+}
+.eyebrow {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+.empty h3 {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.empty p {
+  margin: 0 0 16px;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.suggestions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 11px;
+  cursor: pointer;
+  color: var(--text);
+  animation: message-in 0.45s var(--ease) backwards;
+}
+.suggestions button:nth-child(2) {
+  animation-delay: 0.05s;
+}
+.suggestions button:nth-child(3) {
+  animation-delay: 0.1s;
+}
+.suggestions button:nth-child(4) {
+  animation-delay: 0.15s;
+}
+.suggestions button:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: var(--accent-soft);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px var(--vscode-widget-shadow, #00000015);
+}
+.suggestion-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 13%, transparent);
+  border-radius: 8px;
+}
+.suggestions button:nth-child(2) .suggestion-icon,
+.suggestions button:nth-child(4) .suggestion-icon {
+  color: var(--accent-2);
+}
+.suggestion-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.suggestion-copy strong {
+  font-weight: 550;
+  font-size: 11px;
+}
+.suggestion-copy > span {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.35;
+}
+.suggestions button > .codicon {
+  color: var(--muted);
+  font-size: 13px;
+  flex: none;
+  transition:
+    transform 0.2s var(--ease),
+    color 0.2s;
+}
+.suggestions button:hover > .codicon {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+.theme-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+}
+.theme-link .codicon {
+  font-size: 12px;
+}
+.theme-link:hover {
+  color: var(--accent);
+}
