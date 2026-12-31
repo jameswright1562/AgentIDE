@@ -187,6 +187,9 @@ describe("the chat", () => {
     ]);
     await executeCommand(COMMANDS.chatFocus);
     await waitFor(() => a.chat.ready > 0, "the webview to load");
+    // what an earlier test drew can still be the last report (2 messages, 1 code block: the same counts
+    // as this reply): wait for the webview to report this chat
+    a.chat.rendered = undefined;
     await a.chat.ask("draw something");
     await waitFor(
       () => a.chat.rendered?.messages === 2 && a.chat.rendered.codeBlocks === 1,

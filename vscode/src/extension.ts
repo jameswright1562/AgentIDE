@@ -2,6 +2,7 @@
 // the same code the Electron app runs; this file connects it to VS Code.
 import * as vscode from "vscode";
 import { existsSync, chmodSync, statSync } from "fs";
+import { join } from "path";
 import {
   claudeBin,
   codexBin,
@@ -29,12 +30,15 @@ import { ConnectionsPanel } from "./connections";
 import { MemoryStore, MemoryView } from "./memory";
 import { InlineSuggestions } from "./inline";
 import { journalMarkdown } from "../../src/core/journal";
+import { AgentServer } from "./agent-link/server";
+import { connectAgents, refreshShim, runtimeFor } from "./agent-link/setup";
 
 // What the integration tests drive. Nothing else uses it.
 export interface TutorApi {
   host: VsHost;
   store: ExtStore;
   mcp: McpManager;
+  agentServer: AgentServer; // the MCP server other agents (Claude Code, OpenCode…) make plans through
   memory: MemoryStore;
   inline: InlineSuggestions;
   chat: ChatController;
@@ -95,6 +99,7 @@ export async function activate(
   const memory = new MemoryStore(ctx);
   const host = new VsHost(settings, store, runner, flash, memory);
   host.mcp = mcp.asHostTools();
+  const agentServer = await startAgentServer(ctx, host);
   const chat = new ChatController(ctx, host, settings);
   const actions = {
     ask: (text: string) => {
@@ -174,6 +179,7 @@ export async function activate(
     registerCommand(COMMANDS.connections, () =>
       ConnectionsPanel.show(ctx, mcp, actions.ask),
     ),
+    registerCommand(COMMANDS.agentsConnect, () => connectAgentCommand(ctx)),
     registerCommand(COMMANDS.smoothEditor, async () => {
       await useSmoothEditor();
       vscode.window.setStatusBarMessage(
@@ -209,6 +215,7 @@ export async function activate(
     host,
     store,
     mcp,
+    agentServer,
     memory,
     inline,
     chat,
@@ -222,6 +229,55 @@ export async function activate(
 }
 
 export function deactivate(): void {}
+
+// --- other agents (Claude Code, OpenCode…)
+
+const shimPath = (ctx: vscode.ExtensionContext) =>
+  join(ctx.extensionPath, "dist", "agentide-mcp.js");
+
+// The MCP server those agents make plans through. A window that can't start it still works as before.
+async function startAgentServer(
+  ctx: vscode.ExtensionContext,
+  host: VsHost,
+): Promise<AgentServer> {
+  const server = new AgentServer(host);
+  try {
+    await server.start();
+  } catch (e) {
+    log.error("ext", `agent MCP server did not start: ${String((e as Error).message ?? e)}`);
+  }
+  try {
+    refreshShim(shimPath(ctx)); // an update brings a new launcher script
+  } catch {
+    /* the next update tries again */
+  }
+  ctx.subscriptions.push(
+    { dispose: () => server.dispose() },
+    vscode.workspace.onDidChangeWorkspaceFolders(() => server.publish()),
+  );
+  return server;
+}
+
+async function connectAgentCommand(ctx: vscode.ExtensionContext): Promise<void> {
+  const steps = await vscode.window.withProgress(
+    {
+      location: vscode.ProgressLocation.Notification,
+      title: "Connecting Claude Code and OpenCode…",
+    },
+    () => connectAgents({ shim: shimPath(ctx), ...runtimeFor(process.execPath) }),
+  );
+  for (const s of steps)
+    log.info("agent-link", `${s.name}: ${s.ok ? "ok" : "FAILED"}: ${s.detail}`);
+  const failed = steps.filter((s) => !s.ok);
+  if (failed.length)
+    void vscode.window.showWarningMessage(
+      `Not everything connected: ${failed.map((s) => `${s.name} (${s.detail})`).join("; ")}`,
+    );
+  else
+    void vscode.window.showInformationMessage(
+      "Claude Code and OpenCode can now make plans that show up here. Start a new session in each to pick it up.",
+    );
+}
 
 // --- the learning journal
 

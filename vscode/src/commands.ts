@@ -5,6 +5,7 @@ export const COMMANDS = {
   themeApply: "agentide.theme.apply",
   smoothEditor: "agentide.editor.smooth",
   connections: "agentide.connections",
+  agentsConnect: "agentide.agents.connect",
   inlineConfigure: "agentide.inline.configure",
   journalExport: "agentide.journal.export",
   memoryAdd: "agentide.memory.add",
@@ -58,6 +59,7 @@ interface CommandMap {
   [COMMANDS.themeApply]: { args: []; result: void };
   [COMMANDS.smoothEditor]: { args: []; result: void };
   [COMMANDS.connections]: { args: []; result: void };
+  [COMMANDS.agentsConnect]: { args: []; result: void };
   [COMMANDS.inlineConfigure]: { args: []; result: void };
   [COMMANDS.journalExport]: { args: []; result: void };
   [COMMANDS.memoryAdd]: { args: []; result: void };

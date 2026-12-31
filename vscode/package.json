@@ -61,7 +61,7 @@
     "viewsWelcome": [
       {
         "view": "agentide.plan",
-        "contents": "No plan yet. Ask the tutor for one and it will break the work into steps, pin notes on your code for each step, and walk you through them.\n[Make a plan…](command:agentide.plan.make)"
+        "contents": "No plan yet. Ask the tutor for one and it will break the work into steps, pin notes on your code for each step, and walk you through them.\n[Make a plan…](command:agentide.plan.make)\nClaude Code and OpenCode can make plans here too.\n[Connect them…](command:agentide.agents.connect)"
       },
       {
         "view": "agentide.memory",
@@ -232,6 +232,12 @@
       {
         "command": "agentide.connections",
         "title": "Connections: Figma, Jira and MCP Servers…",
+        "category": "AgentIDE",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "agentide.agents.connect",
+        "title": "Connect Claude Code and OpenCode to the Plan View…",
         "category": "AgentIDE",
         "icon": "$(plug)"
       },

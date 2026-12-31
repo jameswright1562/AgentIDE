@@ -24,4 +24,7 @@ node esbuild.mjs --production
 npx vsce package "$version" --no-update-package-json --target darwin-arm64 --skip-license --allow-missing-repository --out "$vsix"
 "$code" --install-extension "$vsix" --force
 rm -f "$vsix"
+# Keep Claude Code and OpenCode connected to the Plan view: the launcher they start, their MCP registration
+# and the agentide-plans skill (it changes only what is out of date; see src/agent-link/setup.ts)
+node dist/agentide-mcp.js --setup || echo "Could not connect Claude Code / OpenCode (see above)"
 echo "Installed AgentIDE Tutor $version. In VS Code, choose Restart Extensions (or reload the window) to use it."

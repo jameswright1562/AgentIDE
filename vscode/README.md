@@ -55,6 +55,8 @@ subscription support are shared code (see "What's shared with the app").
   a saved plan to activate it. Each plan keeps its progress and notes across reloads. Deleting a plan removes
   only that plan and its notes. Switching, navigation and deletion wait until the tutor finishes its turn.
   Existing single plans migrate automatically. Plans and notes are saved per workspace.
+- **Plans from Claude Code and OpenCode:** ask either one for a plan and it appears in the Plan view,
+  with notes pinned on the code. See "Plans from other agents" below.
 - **Run a file** (the tutor's `run_file`): runs the file in an integrated terminal ("AgentIDE Run") and reads
   back the output and exit code. It uses the same commands as the app (`swift`, `python3`, `node`, `go`, `rustc`…).
   If your shell has no shell integration, it falls back to running the file as a plain process shown in a
@@ -186,6 +188,31 @@ server marks as read-only run straight away; any other call shows an OK card wit
 arguments first (unless you choose otherwise on the card). Browser sign-ins come back to
 `http://127.0.0.1:33418/callback`, so that port needs to be free while you sign in.
 
+## Plans from other agents
+
+Claude Code and OpenCode (the apps or the command lines) can make plans that you then read and work
+through in the Plan view. Ask either one "make a plan for…"; the plan shows up here, with notes pinned on the
+code if the agent adds them. It can also read the plan, tick steps off and revise it.
+
+Connect them once with **AgentIDE: Connect Claude Code and OpenCode to the Plan View…** (`npm run
+install:local` does the same after each build). It is safe to repeat, and it:
+
+- puts a launcher at `~/.agentide/mcp/agentide-mcp`;
+- registers an `agentide` MCP server with Claude Code (`claude mcp add --scope user`) and OpenCode
+  (`opencode mcp add --global`);
+- installs the **agentide-plans** skill (`vscode/skill/agentide-plans/SKILL.md`) in `~/.agents/skills`, linked
+  from `~/.claude/skills`, which tells the agents when and how to use the tools.
+
+Start a new session in each app afterwards. The tools are the plan and note tools only (`create_plan`,
+`get_plan`, `complete_step`, `annotate_code`, `clear_notes`); the agents keep their own file and shell tools.
+
+How a call finds your window: every VS Code window with the extension runs a small MCP server on localhost
+and lists itself in `~/.agentide/windows/` (its port, a token, its folders). The agents don't connect to a
+window directly. They start the launcher, which sends each call to the window that has the agent's project
+open (its `workspace` argument, else its working directory; with one window open, that one). So one global
+setup serves every project. With VS Code closed, the tools are still listed and a call says VS Code isn't
+open. If the extension can't find `claude` or `opencode`, the command says which one.
+
 ## Commands
 
 All start with "AgentIDE:": New Chat, Stop the Tutor, Choose Provider and Model…, Switch to an Earlier Chat…,
@@ -193,7 +220,7 @@ Export Chat as Markdown…,
 Ask the Tutor About This Code (also in the editor's right-click menu), Make a Plan…, Plan: Back / Done, Next Step /
 Show Me Where / Check My Work / Export as Markdown / Delete, Clear All Notes, Set / Remove API Key,
 Sign in…, Check Subscription Sign-in, Connections: Figma, Jira and MCP Servers…, Inline Suggestions…,
-Remember Something… / Forget Everything, Export Learning Journal…, Show Log.
+Remember Something… / Forget Everything, Export Learning Journal…, Connect Claude Code and OpenCode to the Plan View…, Show Log.
 **Use AgentIDE Midnight Theme and Smooth Animations** selects the bundled colour theme and the animated editor.
 
 ## What's shared with the app

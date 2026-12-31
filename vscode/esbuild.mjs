@@ -21,7 +21,8 @@ const ownDeps = {
   }
 }
 
-const common = { bundle: true, sourcemap: !production, minify: production, logLevel: 'info', plugins: [ownDeps] }
+// .md files (the agentide-plans skill) are bundled as text
+const common = { bundle: true, sourcemap: !production, minify: production, logLevel: 'info', plugins: [ownDeps], loader: { '.md': 'text' } }
 
 const jobs = [
   {
@@ -34,6 +35,15 @@ const jobs = [
     // The vscode API comes from the host. The two agent SDKs are ESM packages that locate their own
     // files, so they stay in node_modules (shipped inside the .vsix) and load with import().
     external: ['vscode', '@anthropic-ai/claude-agent-sdk', '@openai/codex-sdk']
+  },
+  {
+    // What Claude Code, OpenCode… start (through ~/.agentide/mcp/agentide-mcp); it has no dependencies at run time
+    ...common,
+    entryPoints: ['src/agent-link/shim.ts'],
+    outfile: 'dist/agentide-mcp.js',
+    platform: 'node',
+    format: 'cjs',
+    target: 'node20'
   },
   {
     ...common,

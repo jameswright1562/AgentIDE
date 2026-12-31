@@ -16,3 +16,4 @@ scripts/**
 tsconfig*.json
 .gitignore
 *.vsix
+skill/**

@@ -34,7 +34,7 @@ async function main(): Promise<void> {
       'basics', 'tools', 'notes', 'plans', 'saved-plans', 'run-file', // the extension: tools, notes, plans, run_file
       'chat', 'chat-cards', 'chat-tools', 'chat-sessions', // the chat against a fake LLM
       'lifecycle', 'lmstudio',
-      'providers', 'edit-file', 'learning', 'mcp', 'inline' // newer features
+      'providers', 'edit-file', 'learning', 'mcp', 'inline', 'agent-link' // newer features
     ].join(','),
     multiroot: 'multiroot',
     real: 'claude,chatgpt',
@@ -47,7 +47,8 @@ async function main(): Promise<void> {
     extensionDevelopmentPath: installed ? join(extRoot, 'test', 'harness') : extRoot,
     extensionTestsPath: join(__dirname, 'suite', 'index.js'),
     launchArgs: [workspace, `--user-data-dir=${userDir}`, `--extensions-dir=${extDir}`, '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes', '--disable-telemetry', ...(installed ? [] : ['--disable-extensions'])],
-    extensionTestsEnv: { AGENTIDE_TEST_FILES: files, AGENTIDE_TEST_WS: projects.single, AGENTIDE_TEST_WEB: join(projects.multi, 'web-app'), AGENTIDE_MODE: mode, AGENTIDE_EXT_ROOT: extRoot }
+    // AGENTIDE_HOME keeps the window registry for other agents away from the real ~/.agentide
+    extensionTestsEnv: { AGENTIDE_HOME: join(scratch, 'agentide-home'), AGENTIDE_TEST_FILES: files, AGENTIDE_TEST_WS: projects.single, AGENTIDE_TEST_WEB: join(projects.multi, 'web-app'), AGENTIDE_MODE: mode, AGENTIDE_EXT_ROOT: extRoot }
   })
 }
 
