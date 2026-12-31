@@ -201,7 +201,7 @@ describe('chat lifecycle regressions', () => {
     const data = new Map<string, unknown>()
     const subscriptions: vscode.Disposable[] = []
     const ctx = {
-      extensionUri: vscode.extensions.getExtension('JamesWright.agentide-tutor')!.extensionUri,
+      extensionUri: vscode.extensions.getExtension('JamesWright.agentide')!.extensionUri,
       subscriptions,
       workspaceState: {
         get: (key: string) => data.get(key),
