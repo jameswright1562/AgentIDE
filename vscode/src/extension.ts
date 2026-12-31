@@ -5,7 +5,9 @@ import { existsSync, chmodSync, statSync } from "fs";
 import { join } from "path";
 import {
   claudeBin,
+  claudeExecutable,
   codexBin,
+  codexExecutable,
   loginCommand,
   sessionOf,
   subStatus,
@@ -54,6 +56,10 @@ export interface TutorApi {
 }
 
 // The SDKs' bundled binaries must be executable; a .vsix can lose the mode bits.
+// For the log: the binary the agent runs will start, and whether it came with the extension.
+const describeBinary = (found: string | undefined, bundled: string | undefined) =>
+  found ? `${found}${bundled ? " (bundled)" : ""}` : "not found";
+
 function ensureExecutable(file: string | undefined): void {
   try {
     if (file && existsSync(file) && !(statSync(file).mode & 0o111))
@@ -74,7 +80,7 @@ export async function activate(
   );
   log.debug(
     "ext",
-    `claude binary: ${claudeBin() ?? "not found"}; codex binary: ${codexBin() ?? "not found"}`,
+    `claude binary: ${describeBinary(claudeExecutable(), claudeBin())}; codex binary: ${describeBinary(codexExecutable(), codexBin())}`,
   );
   ensureExecutable(claudeBin());
   ensureExecutable(codexBin());

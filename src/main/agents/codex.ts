@@ -1,7 +1,7 @@
 // One Codex turn through the Codex SDK: sends its text and usage as events, hands back the error and thread id.
 import { log } from "../../core/log";
 import { codexMcpOverrides } from "../own-mcp";
-import { codexBin } from "./binaries";
+import { codexExecutable } from "./binaries";
 import { CODEX_OFF, codexOwnExtras } from "./codex-config";
 import { codexLastCall, codexWindow } from "./codex-usage";
 import type { TurnInput, TurnResult } from "./types";
@@ -26,7 +26,7 @@ export async function runCodex(t: TurnInput): Promise<TurnResult> {
   const { Codex } = await import("@openai/codex-sdk");
   const features = Object.fromEntries(CODEX_OFF.map((f) => [f, false]));
   const codex = new Codex({
-    codexPathOverride: codexBin(),
+    codexPathOverride: codexExecutable(),
     config: { developer_instructions: system, features },
     configOverrides: [
       ...codexOwnExtras(),

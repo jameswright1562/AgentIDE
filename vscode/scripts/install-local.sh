@@ -14,8 +14,7 @@ if [[ "$(node --version 2>/dev/null)" != v22.* ]]; then
   [[ -n $n22 ]] && PATH="$n22/bin:$PATH"
 fi
 
-base=$(node -p 'require("./package.json").version.split(".").slice(0, 2).join(".")')
-version="$base.$(git rev-list --count HEAD)"
+version=$(scripts/version.sh)
 vsix="${TMPDIR:-/tmp}/agentide-tutor-$version.vsix"
 code=$(command -v code || echo "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code")
 

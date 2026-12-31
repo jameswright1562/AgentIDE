@@ -34,7 +34,7 @@ async function main(): Promise<void> {
       'basics', 'tools', 'notes', 'plans', 'saved-plans', 'run-file', // the extension: tools, notes, plans, run_file
       'chat', 'chat-cards', 'chat-tools', 'chat-sessions', // the chat against a fake LLM
       'lifecycle', 'lmstudio',
-      'providers', 'edit-file', 'learning', 'mcp', 'inline', 'agent-link' // newer features
+      'providers', 'edit-file', 'learning', 'mcp', 'inline', 'agent-link', 'binaries' // newer features
     ].join(','),
     multiroot: 'multiroot',
     real: 'claude,chatgpt',

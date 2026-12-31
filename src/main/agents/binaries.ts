@@ -1,7 +1,8 @@
-// Finding the `claude` and `codex` binaries that ship with the agent SDKs, and borrowing the login shell's PATH.
+// Finding the `claude` and `codex` binaries: the ones that ship with the agent SDKs, else the ones the user
+// installed (the published extension leaves the SDKs' binaries out). And borrowing the login shell's PATH.
 import { execFileSync } from "child_process";
-import { existsSync } from "fs";
-import { join } from "path";
+import { accessSync, constants, existsSync, statSync } from "fs";
+import { delimiter, join } from "path";
 import { resolvePkg, unpacked } from "../bundled";
 import type { SubKind } from "./types";
 
@@ -40,7 +41,30 @@ export function codexBin(): string | undefined {
   return p && existsSync(p) ? p : undefined;
 }
 
+// A program the user installed, found on PATH (on Windows, name.exe). Undefined when it isn't there, or
+// isn't a file this process may run.
+export function onPath(name: string): string | undefined {
+  const file = process.platform === "win32" ? `${name}.exe` : name;
+  for (const dir of (process.env.PATH ?? "").split(delimiter)) {
+    if (!dir) continue;
+    const p = join(dir, file);
+    try {
+      if (!statSync(p).isFile()) continue;
+      accessSync(p, constants.X_OK);
+      return p;
+    } catch {
+      /* not here */
+    }
+  }
+  return undefined;
+}
+
+// What the agent runs start: the bundled binary, else the installed one. Undefined when there's neither,
+// and the SDK then reports that it can't find one.
+export const claudeExecutable = () => claudeBin() ?? onPath("claude");
+export const codexExecutable = () => codexBin() ?? onPath("codex");
+
 export const bin = (kind: SubKind) =>
   kind === "claude-subscription"
-    ? claudeBin() || "claude"
-    : codexBin() || "codex";
+    ? claudeExecutable() || "claude"
+    : codexExecutable() || "codex";

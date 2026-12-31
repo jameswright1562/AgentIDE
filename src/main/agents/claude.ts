@@ -1,7 +1,7 @@
 // One Claude turn through the Claude Agent SDK: sends its text and usage as events, hands back the error and session id.
 import { clip, log } from "../../core/log";
 import { ownMcpServers } from "../own-mcp";
-import { claudeBin } from "./binaries";
+import { claudeExecutable } from "./binaries";
 import type { TurnInput, TurnResult } from "./types";
 
 // "--effort high --foo" -> { effort: 'high', foo: null }
@@ -64,7 +64,7 @@ export async function runClaude(t: TurnInput): Promise<TurnResult> {
       // kept, so the next turn can resume it (they appear in Claude Code's own resume list)
       persistSession: !!req.sessionId,
       ...(resume ? { resume: resume.id } : {}),
-      pathToClaudeCodeExecutable: claudeBin(),
+      pathToClaudeCodeExecutable: claudeExecutable(),
       // cliArgs (--effort ...) win over the chat header's reasoning dropdown
       extraArgs: {
         ...(effort ? { effort } : {}),

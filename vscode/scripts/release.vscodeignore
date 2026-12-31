@@ -1,0 +1,7 @@
+# Added to .vscodeignore for the published build (see .github/workflows/release.yml). The agent SDKs' own
+# claude and codex binaries stay out: they are large, one per platform, and Anthropic's isn't ours to
+# redistribute. The extension uses the claude and codex the user installed instead (src/main/agents/binaries.ts).
+node_modules/@anthropic-ai/claude-agent-sdk-*/**
+node_modules/@openai/codex-darwin-*/**
+node_modules/@openai/codex-linux-*/**
+node_modules/@openai/codex-win32-*/**

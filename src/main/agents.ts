@@ -20,7 +20,14 @@ import {
 import type { SubKind, TurnInput } from "./agents/types";
 
 export type { SubKind } from "./agents/types";
-export { claudeBin, codexBin, fixPath } from "./agents/binaries";
+export {
+  claudeBin,
+  claudeExecutable,
+  codexBin,
+  codexExecutable,
+  fixPath,
+  onPath,
+} from "./agents/binaries";
 export { subModels } from "./agents/models";
 export { forgetSession, sessionOf } from "./agents/sessions";
 export { loginCommand, subStatus } from "./agents/signin";

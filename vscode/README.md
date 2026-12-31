@@ -287,9 +287,39 @@ Screenshots and failure traces go to `test-results/`. Set `PLAYWRIGHT_CHANNEL=ch
 Chromium install instead of Google Chrome (`npx playwright install chromium`). Live subscription tests are
 opt-in and are not part of `test:all`.
 
+## Publishing
+
+Every push to `main` that changes the extension (`vscode/`, `src/core`, `src/shared`, `src/main` or the workflow)
+runs `.github/workflows/release.yml`. It typechecks the extension and the desktop app, builds, packages, checks
+the package (`scripts/check-vsix.sh`), then publishes it to the VS Code Marketplace, to Open VSX, and as a GitHub
+release `v<version>` with the `.vsix` attached.
+
+The version is `<major>.<minor>` from `package.json` plus the commit count (`scripts/version.sh`), the same as
+`npm run install:local`, so VS Code never swaps your newer local build for an older release. To start a new
+minor version, change `version` in `package.json`. Versions only go up: if pushed history is rewritten so the
+commit count drops, the registries refuse the release.
+
+The published build leaves out the agent SDKs' `claude` and `codex` binaries (`scripts/release.vscodeignore`),
+so it is about 8 MB and one package for every platform. To use the Claude or ChatGPT subscription providers,
+install Claude Code and the Codex CLI so `claude` and `codex` are on your PATH; API-key providers need
+neither. Local `install:local` builds still bundle both.
+
+One-time setup, with no tokens stored anywhere:
+
+- **VS Code Marketplace:** open the `agentide` publisher's page, select **Trusted Publishing**, then **Create**:
+  repository owner `jameswright1562`, repository `AgentIDE`, workflow `release.yml`, no environment. The repo is
+  private, so the workflow has to run within 48 hours of creating the policy, or the policy expires and needs
+  reopening.
+- **Open VSX:** under **Settings → Trusted publishers**, add namespace `agentide`, repository
+  `jameswright1562/AgentIDE` and workflow `release.yml`.
+
+If a run stops partway, use **Re-run failed jobs**: each step skips what is already published. The GitHub
+release is made last, so once it exists the version is out everywhere.
+
 ## Limits
 
-- macOS on Apple Silicon only for now. Other platforms need the matching `claude` / `codex` packages in the `.vsix`.
+- Tested on macOS on Apple Silicon only. The published package installs on every platform, but some features
+  assume macOS (the Plan view link's launcher, `run_file`'s commands).
 - No Xcode or Simulator builds; `run_file` runs single files and Swift packages (`swift run`).
 - Inline suggestions skip the Claude and ChatGPT subscriptions: they take seconds per request.
 - Figma's cloud server may refuse apps it hasn't approved; the desktop app server works without sign-in.
