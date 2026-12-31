@@ -10,13 +10,13 @@ import { learningTools } from "./learning";
 import { noteTools } from "./notes";
 import { planTools } from "./plan";
 import { runTools } from "./run";
-import type { ToolHandler } from "./types";
+import type { RunOptions, ToolHandler } from "./types";
 
 export { makeToolDefs, toolDefs } from "./defs";
 export { editRange } from "./edit";
 export { extractNoteTags } from "./notes";
 export { commandDir } from "./run";
-export type { ToolContext, ToolHandler } from "./types";
+export type { RunOptions, ToolContext, ToolHandler } from "./types";
 
 const TOOLS = new Map<string, ToolHandler>(
   Object.entries({
@@ -33,6 +33,7 @@ export async function runTool(
   host: Host,
   name: string,
   rawArgs: string,
+  opts: RunOptions = {},
 ): Promise<ToolOutcome> {
   // a connected MCP server's tool (Figma, Jira…)
   if (host.mcp?.owns(name)) {
@@ -67,7 +68,7 @@ export async function runTool(
       result: `Error: unknown tool ${name}`,
     };
   try {
-    return await tool({ host, a, path, folders, r });
+    return await tool({ host, a, path, folders, r, ...opts });
   } catch (e) {
     // not every rejection is an Error (some editor APIs reject with a string)
     const msg = String((e as Error)?.message ?? e).replace(

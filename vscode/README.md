@@ -192,7 +192,14 @@ arguments first (unless you choose otherwise on the card). Browser sign-ins come
 
 Claude Code and OpenCode (the apps or the command lines) can make plans that you then read and work
 through in the Plan view. Ask either one "make a plan for…"; the plan shows up here, with notes pinned on the
-code if the agent adds them. It can also read the plan, tick steps off and revise it.
+code if the agent adds them. It can also read the plan, tick steps off and revise it. One agent can plan
+across several repositories at once: one plan per repository, each in that repository's window.
+
+A new plan from an agent opens in the Plan view only when you have no plan open there. Otherwise it is saved
+in the Plan view's list (a status bar message says so) and you open it when you're ready. Every plan has an
+id the agent passes back, so its notes and ticks land on its own plan, never on the one you have open. While
+the tutor is replying, agents can't change the plan you have open or the notes on your code; they're told to
+try again.
 
 Connect them once with **AgentIDE: Connect Claude Code and OpenCode to the Plan View…** (`npm run
 install:local` does the same after each build). It is safe to repeat, and it:
@@ -209,9 +216,14 @@ Start a new session in each app afterwards. The tools are the plan and note tool
 How a call finds your window: every VS Code window with the extension runs a small MCP server on localhost
 and lists itself in `~/.agentide/windows/` (its port, a token, its folders). The agents don't connect to a
 window directly. They start the launcher, which sends each call to the window that has the agent's project
-open (its `workspace` argument, else its working directory; with one window open, that one). So one global
-setup serves every project. With VS Code closed, the tools are still listed and a call says VS Code isn't
-open. If the extension can't find `claude` or `opencode`, the command says which one.
+open (its `workspace` argument, else its working directory). So one global setup serves every project. When
+no window has the project open, the launcher opens its git repository (the folder with `.git`, so worktrees
+work too) in a new VS Code window and waits up to 20 seconds for the extension to start there. It never opens
+a folder outside a git repository, your home folder or `/`, and never sends a call to a window for another
+project. If VS Code asks whether to trust the folder, the call waits on you; trust it and ask the agent to try
+again. The new window takes the profile of the window you used last, so that profile needs the extension too
+(`npm run install:local` updates every profile that already has it). If you turned the `agentide` server off in OpenCode's config, connecting leaves it off and says so.
+If the extension can't find `claude` or `opencode`, the command says which one.
 
 ## Commands
 

@@ -23,6 +23,18 @@ echo "Building AgentIDE Tutor $version with Node $(node --version)"
 node esbuild.mjs --production
 npx vsce package "$version" --no-update-package-json --target darwin-arm64 --skip-license --allow-missing-repository --out "$vsix"
 "$code" --install-extension "$vsix" --force
+# The same build for every other VS Code profile that has the tutor. A new window takes the profile of the
+# window last used, and windows opened for Claude Code or OpenCode should run this build too.
+profiles=$(node -e 'try { for (const p of require(process.argv[1]).userDataProfiles ?? []) console.log(p.name) } catch {}' \
+  "$HOME/Library/Application Support/Code/User/globalStorage/storage.json")
+while IFS= read -r profile; do
+  [[ -n $profile ]] || continue
+  if "$code" --list-extensions --profile "$profile" 2>/dev/null | grep -qx 'agentide.agentide-tutor'; then
+    "$code" --install-extension "$vsix" --force --profile "$profile" >/dev/null \
+      && echo "Also installed in the \"$profile\" profile" \
+      || echo "Could not install in the \"$profile\" profile"
+  fi
+done <<< "$profiles"
 rm -f "$vsix"
 # Keep Claude Code and OpenCode connected to the Plan view: the launcher they start, their MCP registration
 # and the agentide-plans skill (it changes only what is out of date; see src/agent-link/setup.ts)

@@ -161,6 +161,7 @@ export interface ToolOutcome {
   ok: boolean;
   path?: string;
   line?: number;
+  planId?: string; // create_plan: the plan it made
 }
 
 export const uid = (): string => Math.random().toString(36).slice(2, 10);

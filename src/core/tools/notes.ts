@@ -1,11 +1,24 @@
 // Notes pinned on the code: annotate_code and clear_notes, plus the <note> tags of models without tools.
 import { NOTE_KINDS, addAnnotation, clearNotes } from "../notes";
-import { currentStep, stepIdFor } from "../plan";
+import { currentStep, findPlan, stepIdFor } from "../plan";
 import type { NoteKind } from "../types";
+import { noSuchPlan, planIdArg } from "./plan";
 import type { ToolHandler } from "./types";
 
 export const noteTools: Record<string, ToolHandler> = {
   annotate_code: async ({ host, a, path, r }) => {
+    // The step is settled before anything waits: a plan made meanwhile mustn't change which plan it means.
+    // With `plan_id` (other agents) a step that plan doesn't have is an error, not a note on no step.
+    const planId = planIdArg(a);
+    if (planId !== undefined && !findPlan(host, planId)) return noSuchPlan(planId);
+    const stepId =
+      a.step !== undefined ? stepIdFor(host, a.step, planId) : undefined;
+    if (planId !== undefined && a.step !== undefined && !stepId)
+      return {
+        ok: false,
+        label: "No such step",
+        result: `Error: that plan has no step ${a.step}.`,
+      };
     if (!(await host.exists(path)))
       return {
         ok: false,
@@ -20,8 +33,6 @@ export const noteTools: Record<string, ToolHandler> = {
       Math.min(count, Number(a.end_line) || start),
     );
     const kind: NoteKind = NOTE_KINDS.includes(a.kind) ? a.kind : "hint";
-    const stepId =
-      a.step !== undefined ? stepIdFor(host, a.step) : undefined;
     addAnnotation(host.store, {
       path,
       startLine: start,
@@ -59,7 +70,15 @@ export const noteTools: Record<string, ToolHandler> = {
     };
   },
   clear_notes: async ({ host, a, path }) => {
-    const n = clearNotes(host.store, a.path ? path : undefined);
+    // with `plan_id` (other agents): only that plan's notes
+    const planId = planIdArg(a);
+    const plan = planId === undefined ? undefined : findPlan(host, planId);
+    if (planId !== undefined && !plan) return noSuchPlan(planId);
+    const n = clearNotes(
+      host.store,
+      a.path ? path : undefined,
+      plan?.steps.map((s) => s.id),
+    );
     return {
       ok: true,
       label: `Cleared ${n} note${n === 1 ? "" : "s"}`,

@@ -2,7 +2,12 @@
 import type { Host } from "../host";
 import type { ToolOutcome, WorkspaceFolder } from "../types";
 
-export interface ToolContext {
+// What the caller of runTool can choose beyond the model's arguments.
+export interface RunOptions {
+  activatePlan?: boolean; // create_plan: false saves the plan without switching to it (default true)
+}
+
+export interface ToolContext extends RunOptions {
   host: Host;
   a: any; // the arguments the model passed, parsed from JSON
   path: string; // `a.path` resolved against the workspace, or the active file when there is none

@@ -4,7 +4,6 @@
 import { execFile } from "child_process";
 import {
   chmodSync,
-  copyFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -19,7 +18,7 @@ import { basename, delimiter, dirname, join, resolve } from "path";
 import JSON5 from "json5";
 
 import SKILL from "../../skill/agentide-plans/SKILL.md";
-import { agentideHome } from "./registry";
+import { agentideHome, writeAtomic } from "./registry";
 
 export interface Step {
   name: string;
@@ -104,19 +103,20 @@ const sameFile = (a: string, b: string) => {
 const installedShim = () => join(agentideHome(), "mcp", "agentide-mcp.js");
 
 // Keep the installed copy of the launcher script as new as the extension. Only when it has been set up.
+// Copied through a temporary file: an agent may be starting it at that moment.
 export function refreshShim(shim: string): void {
   const dest = installedShim();
   if (existsSync(dest) && resolve(shim) !== resolve(dest) && !sameFile(shim, dest))
-    copyFileSync(shim, dest);
+    writeAtomic(dest, readFileSync(shim));
 }
 
 function installLauncher(o: ConnectOptions): { step: Step; launcher: string } {
   const dir = join(agentideHome(), "mcp");
   const launcher = join(dir, "agentide-mcp");
   mkdirSync(dir, { recursive: true });
-  if (resolve(o.shim) !== resolve(installedShim())) copyFileSync(o.shim, installedShim());
-  writeFileSync(launcher, launcherScript(o));
-  chmodSync(launcher, 0o755);
+  if (resolve(o.shim) !== resolve(installedShim())) writeAtomic(installedShim(), readFileSync(o.shim));
+  writeAtomic(launcher, launcherScript(o), 0o755);
+  chmodSync(launcher, 0o755); // the umask may have taken bits off
   return { step: { name: "Launcher", ok: true, detail: launcher }, launcher };
 }
 
@@ -148,8 +148,12 @@ async function registerOpenCode(launcher: string, o: ConnectOptions, home: strin
   const dir = join(process.env.XDG_CONFIG_HOME || join(home, ".config"), "opencode");
   for (const file of ["opencode.json", "opencode.jsonc"]) {
     const cfg = readJson(join(dir, file));
-    const have = (cfg?.mcp?.servers ?? cfg?.mcp)?.agentide;
-    if (have?.type === "local" && have.command?.length === 1 && have.command[0] === launcher && have.disabled !== true)
+    const have = cfg?.mcp?.servers?.agentide ?? cfg?.mcp?.agentide;
+    if (!have) continue;
+    // `opencode mcp add` would rewrite the entry and drop the switch: the user's choice wins
+    if (have.disabled === true || have.enabled === false)
+      return { name, ok: false, detail: `turned off in ${file}; left alone (turn it on there to use it)` };
+    if (have.type === "local" && have.command?.length === 1 && have.command[0] === launcher)
       return { name, ok: true, detail: "already connected" };
   }
   const r = await (o.run ?? run)(bin, ["mcp", "add", "--global", "agentide", "--", launcher]);

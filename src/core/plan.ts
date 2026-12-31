@@ -11,11 +11,14 @@ import {
   type WorkspaceFolder,
 } from "./types";
 
+// `activate: false` saves the plan without switching the Plan view to it (another agent's plan while
+// the user is working through theirs).
 export function createPlan(
   host: Host,
   title: string,
   summary: string,
   steps: StepInput[],
+  { activate = true }: { activate?: boolean } = {},
 ): Plan {
   const folders = host.folders();
   const plan: Plan = {
@@ -36,8 +39,27 @@ export function createPlan(
       status: "todo",
     })),
   };
-  host.store.setPlan(plan);
+  if (activate) host.store.setPlan(plan);
+  else {
+    const state = host.store.planState();
+    host.store.setPlanState({ ...state, plans: [...state.plans, plan] });
+  }
   return plan;
+}
+
+// A plan by id, or the active plan when no id is given.
+export function findPlan(host: Host, id?: string): Plan | undefined {
+  if (id === undefined) return host.store.plan() ?? undefined;
+  return host.store.planState().plans.find((p) => p.id === id);
+}
+
+// Save a changed plan in place; which plan is active stays as it was.
+function updatePlan(host: Host, plan: Plan): void {
+  const state = host.store.planState();
+  host.store.setPlanState({
+    ...state,
+    plans: state.plans.map((p) => (p.id === plan.id ? plan : p)),
+  });
 }
 
 export const currentStep = (host: Host): PlanStep | undefined =>
@@ -68,14 +90,16 @@ export async function goToStep(host: Host, index: number): Promise<void> {
     await host.openFile(step.files[0], { focus: false });
 }
 
+// `planId` picks a plan other than the active one.
 export function setStepStatus(
   host: Host,
   index: number,
   status: PlanStep["status"],
+  planId?: string,
 ): void {
-  const plan = host.store.plan();
+  const plan = findPlan(host, planId);
   if (!plan?.steps[index]) return;
-  host.store.setPlan({
+  updatePlan(host, {
     ...plan,
     steps: plan.steps.map((s, i) => (i === index ? { ...s, status } : s)),
   });
@@ -98,22 +122,31 @@ export function activatePlan(host: Host, id: string): boolean {
   return true;
 }
 
-export function deletePlan(host: Host): void {
-  const plan = host.store.plan();
+// Deletes the active plan, or the plan with id `planId`, and its notes. Deleting the active plan
+// activates the first one left; deleting another plan leaves the active one alone.
+export function deletePlan(host: Host, planId?: string): void {
+  const plan = findPlan(host, planId);
   if (!plan) return;
   host.store.setNotes(
     host.store
       .notes()
       .filter((a) => !a.stepId || !plan.steps.some((s) => s.id === a.stepId)),
   );
-  const plans = host.store.planState().plans.filter((p) => p.id !== plan.id);
-  host.store.setPlanState({ plans, activePlanId: plans[0]?.id ?? null });
+  const state = host.store.planState();
+  const plans = state.plans.filter((p) => p.id !== plan.id);
+  const activePlanId =
+    state.activePlanId === plan.id ? (plans[0]?.id ?? null) : state.activePlanId;
+  host.store.setPlanState({ plans, activePlanId });
 }
 
-// 1-based step number from the AI -> step id
-export function stepIdFor(host: Host, n: unknown): string | undefined {
+// 1-based step number from the AI -> step id, in the active plan or the plan with id `planId`
+export function stepIdFor(
+  host: Host,
+  n: unknown,
+  planId?: string,
+): string | undefined {
   const i = Number(n) - 1;
-  return Number.isInteger(i) ? host.store.plan()?.steps[i]?.id : undefined;
+  return Number.isInteger(i) ? findPlan(host, planId)?.steps[i]?.id : undefined;
 }
 
 export function planMarkdown(

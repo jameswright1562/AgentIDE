@@ -79,11 +79,19 @@ export function updateAnnotation(
   );
 }
 
-export function clearNotes(store: TutorStore, path?: string): number {
+// Dismisses open notes: all of them, or only those on `path` and/or for the steps in `stepIds`.
+export function clearNotes(
+  store: TutorStore,
+  path?: string,
+  stepIds?: string[],
+): number {
   let n = 0;
   store.setNotes(
     store.notes().map((a) => {
-      if (a.status === "open" && (!path || a.path === path)) {
+      const inScope =
+        (!path || a.path === path) &&
+        (!stepIds || (!!a.stepId && stepIds.includes(a.stepId)));
+      if (a.status === "open" && inScope) {
         n++;
         return { ...a, status: "dismissed" as const };
       }

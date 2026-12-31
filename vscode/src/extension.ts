@@ -99,8 +99,8 @@ export async function activate(
   const memory = new MemoryStore(ctx);
   const host = new VsHost(settings, store, runner, flash, memory);
   host.mcp = mcp.asHostTools();
-  const agentServer = await startAgentServer(ctx, host);
   const chat = new ChatController(ctx, host, settings);
+  const agentServer = await startAgentServer(ctx, host, () => chat.busy());
   const actions = {
     ask: (text: string) => {
       void executeCommand(COMMANDS.chatFocus);
@@ -236,11 +236,13 @@ const shimPath = (ctx: vscode.ExtensionContext) =>
   join(ctx.extensionPath, "dist", "agentide-mcp.js");
 
 // The MCP server those agents make plans through. A window that can't start it still works as before.
+// `busy`: the tutor is mid-turn (agents then leave the open plan alone).
 async function startAgentServer(
   ctx: vscode.ExtensionContext,
   host: VsHost,
+  busy: () => boolean,
 ): Promise<AgentServer> {
-  const server = new AgentServer(host);
+  const server = new AgentServer(host, busy);
   try {
     await server.start();
   } catch (e) {
