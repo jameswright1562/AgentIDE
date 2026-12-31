@@ -8,6 +8,7 @@
 name: Release the VS Code extension
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     # what the extension is built from (the same paths the local install hook watches)
