@@ -311,7 +311,10 @@ One-time setup, with no tokens stored anywhere:
   private, so the workflow has to run within 48 hours of creating the policy, or the policy expires and needs
   reopening.
 - **Open VSX:** under **Settings → Trusted publishers**, add namespace `agentide`, repository
-  `jameswright1562/AgentIDE` and workflow `release.yml`.
+  `jameswright1562/AgentIDE` and workflow `release.yml`. For a private repo the entry stays pending until the
+  first publish, which needs the registration code shown there: save it as the repository secret
+  `OVSX_REGISTRATION_CODE` before the next release. The code expires, and once that release is out the secret
+  can be deleted.
 
 If a run stops partway, use **Re-run failed jobs**: each step skips what is already published. The GitHub
 release is made last, so once it exists the version is out everywhere.
