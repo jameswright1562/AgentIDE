@@ -18,8 +18,8 @@ version=$(scripts/version.sh)
 vsix="${TMPDIR:-/tmp}/agentide-tutor-$version.vsix"
 code=$(command -v code || echo "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code")
 
-new_id='JamesWright.agentide'
-old_ids=('agentide.agentide-tutor' 'JamesWright.agentide-tutor')
+new_id='jameswright.agentide'
+old_ids=('agentide.agentide-tutor' 'jameswright.agentide-tutor')
 
 echo "Building AgentIDE Tutor $version with Node $(node --version)"
 node esbuild.mjs --production
