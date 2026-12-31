@@ -11,7 +11,7 @@ const run = (cmd: string, args: string[]) => new Promise<string>((resolve, rejec
 
 describe('the installed .vsix', () => {
   it('is the packaged copy, and activates', async () => {
-    const ext = vscode.extensions.getExtension('agentide.agentide-tutor')!
+    const ext = vscode.extensions.getExtension('JamesWright.agentide-tutor')!
     assert.ok(ext, 'extension installed')
     assert.ok(ext.extensionPath.includes('vscode-ext'), ext.extensionPath)
     await api()
@@ -21,7 +21,7 @@ describe('the installed .vsix', () => {
 
   it('finds the Claude and Codex binaries inside the package, executable and runnable', async () => {
     const a = await api()
-    const root = vscode.extensions.getExtension('agentide.agentide-tutor')!.extensionPath
+    const root = vscode.extensions.getExtension('JamesWright.agentide-tutor')!.extensionPath
     for (const [name, bin] of Object.entries(a.binaries)) {
       assert.ok(bin, `${name} binary found`)
       // compare real paths: macOS's temp folder is both /var/… and /private/var/…
@@ -33,7 +33,7 @@ describe('the installed .vsix', () => {
   })
 
   it('ships the Midnight theme and redesigned webview assets', async () => {
-    const ext = vscode.extensions.getExtension('agentide.agentide-tutor')!
+    const ext = vscode.extensions.getExtension('JamesWright.agentide-tutor')!
     const contribution = ext.packageJSON.contributes.themes.find((t: { id: string }) => t.id === 'AgentIDE Midnight')
     assert.ok(contribution, 'theme registered in the installed manifest')
     const read = (path: string) => readFileSync(vscode.Uri.joinPath(ext.extensionUri, path).fsPath, 'utf8')

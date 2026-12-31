@@ -18,9 +18,16 @@ version=$(scripts/version.sh)
 vsix="${TMPDIR:-/tmp}/agentide-tutor-$version.vsix"
 code=$(command -v code || echo "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code")
 
+new_id='JamesWright.agentide-tutor'
+old_id='agentide.agentide-tutor'
+
 echo "Building AgentIDE Tutor $version with Node $(node --version)"
 node esbuild.mjs --production
 npx vsce package "$version" --no-update-package-json --target darwin-arm64 --skip-license --allow-missing-repository --out "$vsix"
+# The publisher changed from agentide to JamesWright, which makes a new extension id; remove the old copy.
+if "$code" --list-extensions 2>/dev/null | grep -qx "$old_id"; then
+  "$code" --uninstall-extension "$old_id" >/dev/null 2>&1 || true
+fi
 "$code" --install-extension "$vsix" --force
 # The same build for every other VS Code profile that has the tutor. A new window takes the profile of the
 # window last used, and windows opened for Claude Code or OpenCode should run this build too.
@@ -28,7 +35,16 @@ profiles=$(node -e 'try { for (const p of require(process.argv[1]).userDataProfi
   "$HOME/Library/Application Support/Code/User/globalStorage/storage.json")
 while IFS= read -r profile; do
   [[ -n $profile ]] || continue
-  if "$code" --list-extensions --profile "$profile" 2>/dev/null | grep -qx 'agentide.agentide-tutor'; then
+  install=
+  extensions=$("$code" --list-extensions --profile "$profile" 2>/dev/null || true)
+  if grep -qx "$old_id" <<< "$extensions"; then
+    "$code" --uninstall-extension "$old_id" --profile "$profile" >/dev/null 2>&1 || true
+    install=1
+  fi
+  if grep -qx "$new_id" <<< "$extensions"; then
+    install=1
+  fi
+  if [[ -n $install ]]; then
     "$code" --install-extension "$vsix" --force --profile "$profile" >/dev/null \
       && echo "Also installed in the \"$profile\" profile" \
       || echo "Could not install in the \"$profile\" profile"

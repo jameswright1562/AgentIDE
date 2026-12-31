@@ -306,15 +306,13 @@ neither. Local `install:local` builds still bundle both.
 
 One-time setup, with no tokens stored anywhere:
 
-- **VS Code Marketplace:** open the `agentide` publisher's page, select **Trusted Publishing**, then **Create**:
-  repository owner `jameswright1562`, repository `AgentIDE`, workflow `release.yml`, no environment. The repo is
-  private, so the workflow has to run within 48 hours of creating the policy, or the policy expires and needs
-  reopening.
-- **Open VSX:** under **Settings → Trusted publishers**, add namespace `agentide`, repository
-  `jameswright1562/AgentIDE` and workflow `release.yml`. For a private repo the entry stays pending until the
-  first publish, which needs the registration code shown there: save it as the repository secret
-  `OVSX_REGISTRATION_CODE` before the next release. The code expires, and once that release is out the secret
-  can be deleted.
+- **VS Code Marketplace:** open the `JamesWright` publisher's page, select **Trusted Publishing**, then
+  **Create**: repository owner `jameswright1562`, repository `AgentIDE`, workflow `release.yml`, no environment.
+- **Open VSX:** add a personal access token as the repository secret `OVSX_PAT`, or configure Trusted
+  Publishing: under **Settings → Trusted publishers**, add namespace `JamesWright`, repository
+  `jameswright1562/AgentIDE` and workflow `release.yml`. The workflow uses `OVSX_PAT` when it is set and
+  Trusted Publishing otherwise. If the repository is ever private, a first trusted publish also needs the
+  pending trusted publisher's registration code as `OVSX_REGISTRATION_CODE`.
 
 If a run stops partway, use **Re-run failed jobs**: each step skips what is already published. The GitHub
 release is made last, so once it exists the version is out everywhere.

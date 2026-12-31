@@ -35,9 +35,9 @@ export async function waitFor<T>(
 
 export async function api(): Promise<TutorApi> {
   const ext = vscode.extensions.getExtension<TutorApi>(
-    "agentide.agentide-tutor",
+    "JamesWright.agentide-tutor",
   )!;
-  if (!ext) throw new Error("extension agentide.agentide-tutor not found");
+  if (!ext) throw new Error("extension JamesWright.agentide-tutor not found");
   return ext.isActive ? ext.exports : await ext.activate();
 }
 

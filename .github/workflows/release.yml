@@ -106,14 +106,19 @@ jobs:
       # partway. The GitHub release comes last: once it exists, the version is out everywhere.
       - name: Publish to the VS Code Marketplace
         run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath "$VSIX" --skip-duplicate
-      # The first trusted publish from a private repo also needs the code Open VSX shows for the pending
-      # trusted publisher. It's passed only while the secret is set (an empty one would be sent as a code).
+      # Use a personal access token when OVSX_PAT is set; otherwise fall back to Trusted Publishing. The
+      # registration code is only for a first trusted publish from a private repo.
       - name: Publish to Open VSX
         env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
           REGISTRATION_CODE: ${{ secrets.OVSX_REGISTRATION_CODE }}
         run: |
-          if [ -n "$REGISTRATION_CODE" ]; then export OVSX_REGISTRATION_CODE="$REGISTRATION_CODE"; fi
-          npx --yes ovsx@1.5.0 publish "$VSIX" --trusted-publishing --skip-duplicate
+          if [ -n "$OVSX_PAT" ]; then
+            npx --yes ovsx@1.5.0 publish "$VSIX" -p "$OVSX_PAT" --skip-duplicate
+          else
+            if [ -n "$REGISTRATION_CODE" ]; then export OVSX_REGISTRATION_CODE="$REGISTRATION_CODE"; fi
+            npx --yes ovsx@1.5.0 publish "$VSIX" --trusted-publishing --skip-duplicate
+          fi
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

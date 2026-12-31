@@ -16,7 +16,7 @@ describe("the extension", () => {
 
   it("activates and registers its commands", async () => {
     assert.ok(
-      vscode.extensions.getExtension("agentide.agentide-tutor")?.isActive,
+      vscode.extensions.getExtension("JamesWright.agentide-tutor")?.isActive,
     );
     const all = await vscode.commands.getCommands(true);
     for (const c of [
@@ -43,7 +43,7 @@ describe("the extension", () => {
 
   it("bundles a valid theme and applies it only on request", async () => {
     const extension = vscode.extensions.getExtension(
-      "agentide.agentide-tutor",
+      "JamesWright.agentide-tutor",
     )!;
     const contribution = extension.packageJSON.contributes.themes.find(
       (t: { id: string }) => t.id === "AgentIDE Midnight",
