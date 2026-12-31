@@ -1,6 +1,6 @@
 {
   "name": "agentide",
-  "displayName": "AgentIDE Tutor",
+  "displayName": "AgentIDE",
   "description": "The AgentIDE AI tutor in VS Code: chat, notes on your code, guided plans. Works with any OpenAI-compatible API, or your Claude / ChatGPT subscription.",
   "version": "0.3.0",
   "publisher": "JamesWright",
